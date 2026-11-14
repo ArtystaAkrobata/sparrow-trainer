@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline MVP v1.0.25. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline MVP v1.0.26. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -32,7 +32,7 @@ function preloadEnabledSounds(){
 const DEMO_NAMES=['Podciąganie na drążku','Dipy na poręczach','Pompki','Stanie na rękach','Wykroki','Wznosy nóg','Przysiady','Plank'];
 const demoPlan=()=>({id:uid(),type:'group',name:'Przykładowy obwód Sparrow',date:today(),clientId:'',warmup:{enabled:true,notes:''},cooldown:{enabled:true,notes:''},exercises:DEMO_NAMES.map(name=>({id:uid(),name,sets:'',reps:'',load:'',note:''})),tabata:{enabled:true,work:60,rest:40,rounds:2,between:120,prep:10},createdAt:Date.now(),updatedAt:Date.now(),demo:true});
 const newPlan=(type='group')=>({id:uid(),type,name:'',date:today(),clientId:'',warmup:{enabled:true,notes:''},cooldown:{enabled:true,notes:''},exercises:[{id:uid(),name:'',sets:'',reps:'',load:'',note:''}],tabata:{enabled:type==='group',work:60,rest:40,rounds:2,between:120,prep:10},createdAt:Date.now(),updatedAt:Date.now()});
-let dbHandle=null, data=blankDB(), page='home', planId=null, clientId=null, draft=null, addingClientInline=false, modal=null, toastTimeout=null, timer=null, ticker=null, wakeLock=null, audioCtx=null, installPrompt=null, storageKind='IndexedDB';
+let dbHandle=null, data=blankDB(), page='home', planId=null, clientId=null, logId=null, draft=null, addingClientInline=false, modal=null, toastTimeout=null, timer=null, ticker=null, wakeLock=null, audioCtx=null, installPrompt=null, storageKind='IndexedDB';
 function openDB(){return new Promise((res,rej)=>{let q=indexedDB.open('sparrow-trainer',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('kv'))q.result.createObjectStore('kv')};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
 function dbGet(key){return new Promise((res,rej)=>{let tx=dbHandle.transaction('kv','readonly'),r=tx.objectStore('kv').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 function dbSet(key,value){return new Promise((res,rej)=>{let tx=dbHandle.transaction('kv','readwrite');tx.objectStore('kv').put(value,key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
@@ -51,6 +51,10 @@ async function init(){
 }
 const findPlan=id=>data.plans.find(p=>p.id===id);
 const findClient=id=>data.clients.find(c=>c.id===id);
+const findLog=id=>data.logs.find(l=>l.id===id);
+const hasLogSnapshot=l=>Array.isArray(l?.snapshot?.exercises);
+const planFromLog=l=>hasLogSnapshot(l)?l.snapshot:l?findPlan(l.planId):null;
+const logDate=l=>{const d=new Date(l.timestamp);return Number.isFinite(d.getTime())?d.toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'}):'Data nieznana';};
 function notify(message){document.querySelector('.toaster')?.remove();let t=document.createElement('div');t.className='toaster';t.role='status';t.textContent=message;document.body.append(t);clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>t.remove(),3100);}
 function updateOnline(){let x=$('#net-state');if(x)x.textContent=navigator.onLine?'Tryb lokalny · gotowy offline':'Offline · dane w telefonie';}
 
@@ -91,7 +95,7 @@ function clearNewDraft(){
  newDraftKey=null;
 }
 function routeState(scroll=window.scrollY){
- return {sparrowNav:SPARROW_NAV_KEY,depth:navigationDepth,page,planId,clientId,
+ return {sparrowNav:SPARROW_NAV_KEY,depth:navigationDepth,page,planId,clientId,logId,
   addingClientInline,newDraftKey,modal:modal?structuredClone(modal):null,draft:draft&&!newDraftKey?structuredClone(draft):null,
   scrollY:Math.max(0,Number(scroll)||0)};
 }
@@ -108,7 +112,7 @@ window.addEventListener('popstate',e=>{
  if(!target||target.sparrowNav!==SPARROW_NAV_KEY){
   if(page!=='home'){
    if(timer)stopTimer();
-   navigationDepth=0;page='home';planId=null;clientId=null;draft=null;newDraftKey=null;modal=null;addingClientInline=false;
+   navigationDepth=0;page='home';planId=null;clientId=null;logId=null;draft=null;newDraftKey=null;modal=null;addingClientInline=false;
    history.pushState(routeState(0),'');render();window.scrollTo(0,0);
   }
   return;
@@ -121,7 +125,7 @@ window.addEventListener('popstate',e=>{
  }
  navigationDepth=Math.max(0,Number(target.depth)||0);
  page=target.page||'home';
- planId=target.planId||null;clientId=target.clientId||null;
+ planId=target.planId||null;clientId=target.clientId||null;logId=target.logId||null;
  draft=target.draft?structuredClone(target.draft):null;
  modal=target.modal?structuredClone(target.modal):null;
  addingClientInline=!!target.addingClientInline;
@@ -134,11 +138,12 @@ window.addEventListener('popstate',e=>{
  if(page==='timer'&&!timer){page=findPlan(planId)?'plan':'home';replaceRoute();}
  if(page==='plan'&&!findPlan(planId)){page='home';replaceRoute();}
  if(page==='client'&&!findClient(clientId)){page='clients';replaceRoute();}
+ if(page==='history-detail'&&!findLog(logId)){page='history';logId=null;replaceRoute();}
  render();
  requestAnimationFrame(()=>window.scrollTo(0,Math.max(0,Number(target.scrollY)||0)));
 });
-function goto(dest,id=null){if(dest===page&&!modal&&(dest==='plan'?id===planId:dest==='client'?id===clientId:true))return;if(timer&&page==='timer'&&dest!=='timer'){if(!confirm('Zakończyć uruchomiony timer?'))return;stopTimer();}rememberRoute();page=dest;planId=(dest==='plan'?id:planId);clientId=(dest==='client'?id:clientId);draft=null;newDraftKey=null;modal=null;addingClientInline=false;pushRoute();render();window.scrollTo({top:0,behavior:'instant'});}
-function shell(content){let isTimer=page==='timer';let navs=[['home','home','Start'],['group','users','Grupowe'],['personal','user','Indywidualne'],['clients','book','Osoby'],['history','history','Historia']];let active=['plan','edit','timer'].includes(page)?((page==='edit'?draft?.type:findPlan(planId)?.type)==='personal'?'personal':'group'):page;
+function goto(dest,id=null){if(dest===page&&!modal&&(dest==='plan'?id===planId:dest==='client'?id===clientId:dest==='history-detail'?id===logId:true))return;if(timer&&page==='timer'&&dest!=='timer'){if(!confirm('Zakończyć uruchomiony timer?'))return;stopTimer();}rememberRoute();page=dest;planId=(dest==='plan'?id:planId);clientId=(dest==='client'?id:clientId);logId=dest==='history-detail'?id:null;draft=null;newDraftKey=null;modal=null;addingClientInline=false;pushRoute();render();window.scrollTo({top:0,behavior:'instant'});}
+function shell(content){let isTimer=page==='timer';let navs=[['home','home','Start'],['group','users','Grupowe'],['personal','user','Indywidualne'],['clients','book','Osoby'],['history','history','Historia']];let active=['plan','edit','timer'].includes(page)?((page==='edit'?draft?.type:findPlan(planId)?.type)==='personal'?'personal':'group'):page==='history-detail'?'history':page;
 return `<div class="app-shell"><header class="shell-head"><div class="brand"><img class="brand-logo" src="./assets/icon-192.svg" alt="Logo Sparrow"><div class="brand-text"><strong>SPARROW</strong><small>SPORT CLUB · PANEL TRENERA</small></div></div><div class="head-actions"><button class="tiny-btn" data-action="goto" data-page="library" aria-label="Biblioteka planów">${ico('book')}</button><button class="tiny-btn" data-action="goto" data-page="settings" aria-label="Ustawienia">${ico('settings')}</button></div></header><main class="main" id="main-view">${content}</main>${!isTimer?`<nav class="bottom-nav" aria-label="Główna nawigacja">${navs.map(([p,ic,label])=>`<button type="button" class="nav-item ${active===p?'active':''}" data-action="goto" data-page="${p}" aria-label="${label}" ${active===p?'aria-current="page"':''}>${ico(ic)}<span>${label}</span></button>`).join('')}</nav>`:''}</div>`;}
 function backButton(dest='home'){return `<button class="back" data-action="back" data-fallback="${dest}">${ico('back')} Wróć</button>`;}
 function btn(action,title,cl='secondary',attrs=''){return `<button type="button" class="button ${cl}" data-action="${action}" ${attrs}>${title}</button>`;}
@@ -201,10 +206,11 @@ function libraryView(){
  return `${backButton('home')}<div class="title-row"><div><h1>Biblioteka planów</h1><div class="sub">Otwieraj, kopiuj i modyfikuj treningi</div></div></div>${arr.length?arr.map(planCard).join(''):'<div class="card empty">Brak zapisanych planów.</div>'}<div class="footnote">Kopia planu jest niezależna od oryginału. Można zmienić datę i ćwiczenia bez utraty poprzedniej wersji.</div>`;
 }
 function phaseBox(title,desc,notes,ic){return `<div class="card"><div class="phase"><div class="phase-icon">${ico(ic)}</div><div class="grow"><h3>${esc(title)}</h3><p>${desc}</p></div>${ico('check')}</div>${notes?`<div class="bar"></div><p class="sub" style="margin-bottom:0;white-space:pre-wrap">${esc(notes)}</p>`:''}</div>`;}
-function planView(){let p=findPlan(planId);if(!p)return `<div class="card empty">Nie znaleziono planu.</div>`;let type=p.type==='group';let t=p.tabata||{};let client=findClient(p.clientId);return `${backButton(type?'group':'personal')}<div class="plan-top"><span class="chip">${ico(type?'users':'user')} ${type?'GRUPOWY':'INDYWIDUALNY'}</span> <span class="chip">${ico('calendar')} ${esc(fmtDate(p.date))}</span><h1>${esc(p.name||'Plan bez nazwy')}</h1>${client?`<div class="sub">Podopieczny: ${esc(client.name)}</div>`:''}<div class="stat-grid"><div class="stat"><strong>${p.exercises.length}</strong><span>ćwiczeń</span></div><div class="stat"><strong>${t.enabled?esc(t.work)+'s':'—'}</strong><span>praca</span></div><div class="stat"><strong>${t.enabled?esc(t.rest)+'s':'—'}</strong><span>przerwa</span></div></div><div class="row wrap">${btn('edit-plan',`${ico('edit')} Edytuj`,'secondary','data-id="'+esc(p.id)+'"')}${btn('clone-plan',`${ico('copy')} Powiel`,'secondary','data-id="'+esc(p.id)+'"')}</div></div>
-${p.warmup?.enabled?phaseBox('Rozgrzewka','Etap opcjonalny · bez narzuconej listy',p.warmup.notes,'check'):''}
+function planExercises(p,type){return `${p.warmup?.enabled?phaseBox('Rozgrzewka','Etap opcjonalny · bez narzuconej listy',p.warmup.notes,'check'):''}
 <div class="card"><div class="row between"><h3 style="margin:0">${type?'Stanowiska / ćwiczenia':'Plan ćwiczeń'}</h3><span class="pill">${p.exercises.length} pozycji</span></div><div class="bar"></div>${p.exercises.map((ex,i)=>`<div class="ex-item"><div class="ex-number">${i+1}</div><div class="ex-info grow"><strong>${esc(ex.name||'Ćwiczenie bez nazwy')}</strong>${ex.sets||ex.reps||ex.load?`<span>${[ex.sets?ex.sets+' serie':'',ex.reps?ex.reps+' powt.':'',ex.load?ex.load:''].filter(Boolean).map(esc).join(' · ')}</span>`:''}${ex.note?`<span style="display:block;white-space:pre-wrap">${esc(ex.note)}</span>`:''}</div></div>`).join('')}</div>
-${p.cooldown?.enabled?phaseBox('Rozciąganie','Etap opcjonalny · bez narzuconej listy',p.cooldown.notes,'check'):''}
+${p.cooldown?.enabled?phaseBox('Rozciąganie','Etap opcjonalny · bez narzuconej listy',p.cooldown.notes,'check'):''}`;}
+function planView(){let p=findPlan(planId);if(!p)return `<div class="card empty">Nie znaleziono planu.</div>`;let type=p.type==='group';let t=p.tabata||{};let client=findClient(p.clientId);return `${backButton(type?'group':'personal')}<div class="plan-top"><span class="chip">${ico(type?'users':'user')} ${type?'GRUPOWY':'INDYWIDUALNY'}</span> <span class="chip">${ico('calendar')} ${esc(fmtDate(p.date))}</span><h1>${esc(p.name||'Plan bez nazwy')}</h1>${client?`<div class="sub">Podopieczny: ${esc(client.name)}</div>`:''}<div class="stat-grid"><div class="stat"><strong>${p.exercises.length}</strong><span>ćwiczeń</span></div><div class="stat"><strong>${t.enabled?esc(t.work)+'s':'—'}</strong><span>praca</span></div><div class="stat"><strong>${t.enabled?esc(t.rest)+'s':'—'}</strong><span>przerwa</span></div></div><div class="row wrap">${btn('edit-plan',`${ico('edit')} Edytuj`,'secondary','data-id="'+esc(p.id)+'"')}${btn('clone-plan',`${ico('copy')} Powiel`,'secondary','data-id="'+esc(p.id)+'"')}</div></div>
+${planExercises(p,type)}
 <div class="card"><div class="row between"><h3 style="margin:0">${ico('timer')} Tabata</h3><span class="chip">${t.enabled?'WŁĄCZONA':'WYŁĄCZONA'}</span></div>${t.enabled?`<p class="sub" style="margin:10px 0">${t.work}s ćwiczenie · ${t.rest}s przerwa · ${t.rounds} obwody · ${t.between}s między obwodami</p>${btn('start-timer',`${ico('play')} Rozpocznij Tabatę`,'full big','data-id="'+esc(p.id)+'"')}`:'<p class="sub" style="margin:12px 0 0">Trening jest listą ćwiczeń. Bez timera i odliczania.</p>'}</div>
 ${btn('complete-plan',`${ico('check')} Zapisz jako wykonany`,'secondary full','data-id="'+esc(p.id)+'"')}<div style="height:10px"></div>${btn('delete-plan',`${ico('trash')} Usuń plan`,'minor full','data-id="'+esc(p.id)+'"')}`;}
 const input = (label,id,value,type='text',attrs='')=>`<div class="field"><label for="${id}">${label}</label><input id="${id}" ${attrs} type="${type}" value="${esc(value)}"></div>`;
@@ -244,7 +250,26 @@ function clientView(){let c=findClient(clientId);if(!c)return `<div class="card 
 <div class="section-title">POSTĘPY I NOTATKI · ${(c.progress||[]).length}</div>${(c.progress||[]).length?[...c.progress].sort((a,b)=>b.timestamp-a.timestamp).map(x=>`<div class="card"><div class="row between"><strong>${esc(x.exercise||'Notatka trenera')}</strong><button class="mini-ico" data-action="delete-progress" data-id="${esc(c.id)}" data-progress="${esc(x.id)}" aria-label="Usuń wpis">${ico('trash')}</button></div><div class="small muted">${new Date(x.timestamp).toLocaleDateString('pl-PL')}</div>${x.result?`<div class="tag" style="margin:8px 0">${esc(x.result)}</div>`:''}${x.note?`<p style="white-space:pre-wrap;margin:7px 0 0">${esc(x.note)}</p>`:''}</div>`).join(''):'<div class="card empty">Nie zapisano jeszcze postępów.</div>'}
 <div class="section-title">PLANY TEJ OSOBY · ${plans.length}</div>${btn('new-plan',`${ico('plus')} ${newPlanLabel('personal',c.id,'Nowy plan dla tej osoby')}`,'secondary full','data-type="personal" data-client="'+esc(c.id)+'"')}${plans.map(planCard).join('')}
 <div class="section-title">WYKONANE TRENINGI · ${logs.length}</div>${logs.slice(0,10).map(l=>`<div class="card"><strong>${esc(l.name)}</strong><div class="sub">${new Date(l.timestamp).toLocaleDateString('pl-PL')}</div></div>`).join('')}${btn('delete-client',`${ico('trash')} Usuń kartotekę`,'minor full','data-id="'+esc(c.id)+'"')}`;}
-function historyView(){let arr=[...data.logs].sort((a,b)=>b.timestamp-a.timestamp);return `<div class="title-row"><div><div class="eyebrow">DZIENNIK TRENINGÓW</div><h1>Historia</h1><div class="sub">Treningi oznaczone jako wykonane</div></div></div>${arr.length?arr.map(l=>`<div class="card"><div class="row between"><div class="grow"><strong>${esc(l.name)}</strong><div class="sub">${new Date(l.timestamp).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'})} · ${l.type==='group'?'grupowy':'indywidualny'}</div>${l.clientId?`<div class="sub">${esc(findClient(l.clientId)?.name||'podopieczny')}</div>`:''}</div><button class="mini-ico" data-action="delete-log" data-id="${esc(l.id)}" aria-label="Usuń wpis historii">${ico('trash')}</button></div><div class="top-progress"><span>${l.exerciseCount} ćwiczeń</span><span>${l.usedTabata?'Z Tabatą':'Bez Tabaty'}</span></div></div>`).join(''):'<div class="card empty">'+ico('history')+'<strong>Historia jest pusta</strong><p>Po treningu wybierz „Zapisz jako wykonany”.</p></div>'}`;}
+function historyView(){
+ const entries=[...data.logs].sort((a,b)=>b.timestamp-a.timestamp);
+ return `<div class="title-row"><div><div class="eyebrow">DZIENNIK TRENINGÓW</div><h1>Historia</h1><div class="sub">Dotknij treningu, żeby zobaczyć szczegóły i zapisać kopię.</div></div></div>${entries.length?entries.map(l=>{
+  const person=findClient(l.clientId);
+  return `<div class="card"><div class="row between"><button type="button" class="list-card grow" style="padding:0;overflow-wrap:anywhere" data-action="open-log" data-id="${esc(l.id)}"><span class="list-icon">${ico(l.type==='group'?'users':'user')}</span><span class="grow"><strong>${esc(l.name||'Trening bez nazwy')}</strong><span class="sub" style="display:block">${esc(logDate(l))} · ${l.type==='group'?'grupowy':'indywidualny'}</span>${person?`<span class="sub" style="display:block">${esc(person.name)}</span>`:''}</span>${ico('arrow')}</button><button type="button" class="mini-ico" data-action="delete-log" data-id="${esc(l.id)}" aria-label="Usuń wpis historii" style="flex:none">${ico('trash')}</button></div><div class="top-progress"><span>${esc(l.exerciseCount)} ćw.</span><span>${l.usedTabata?'Z Tabatą':'Bez Tabaty'}</span></div></div>`;
+ }).join(''):`<div class="card empty">${ico('history')}<strong>Historia jest pusta</strong><p>Po treningu wybierz „Zapisz jako wykonany”.</p></div>`}`;
+}
+function historyDetailView(){
+ const l=findLog(logId);
+ if(!l)return `${backButton('history')}<div class="card empty">Nie znaleziono wpisu historii.</div>`;
+ const p=planFromLog(l), snapshot=hasLogSnapshot(l), person=findClient(l.clientId), group=l.type==='group', t=p?.tabata;
+ const attrs='data-id="'+esc(l.id)+'"';
+ return `${backButton('history')}<div class="eyebrow">HISTORIA TRENINGU</div>
+ <div class="plan-top"><span class="chip">${ico(group?'users':'user')} ${group?'GRUPOWY':'INDYWIDUALNY'}</span><h1>${esc(l.name||'Trening bez nazwy')}</h1>
+ <p class="sub">Wykonano ${esc(logDate(l))}${person?' · '+esc(person.name):''}</p>
+ ${p?btn('clone-log',`${ico('copy')} ${snapshot?'Powiel trening':'Powiel aktualny plan'}`,'secondary',attrs):''}</div>
+ ${!snapshot?`<div class="card"><strong>${p?'Podgląd aktualnego planu':'Brak szczegółów treningu'}</strong><p class="sub" style="margin-bottom:0">${p?'Ten starszy wpis nie zawiera zapisanej listy ćwiczeń. Poniżej aktualna wersja planu.':'Ten starszy wpis nie zawiera listy ćwiczeń, a powiązany plan nie jest dostępny. Zachowało się tylko podsumowanie.'}</p></div>`:''}
+ ${p?planExercises(p,group):`<div class="card"><strong>Podsumowanie</strong><div class="top-progress"><span>${esc(l.exerciseCount)} ćw.</span><span>${l.usedTabata?'Z Tabatą':'Bez Tabaty'}</span></div></div>`}
+ ${p?`<div class="card"><div class="row between"><h3 style="margin:0">${ico('timer')} Tabata</h3><span class="chip">${t?.enabled?'WŁĄCZONA':'WYŁĄCZONA'}</span></div>${t?.enabled?`<p class="sub" style="margin-bottom:0">${esc(t.work)} s pracy · ${esc(t.rest)} s przerwy · Obwody: ${esc(t.rounds)}<br>${esc(t.between)} s między obwodami · ${esc(t.prep)} s przygotowania</p>`:''}</div>`:''}`;
+}
 function cueToggle(key,title,description){
  return `<div class="switch-row"><div class="grow"><strong>${esc(title)}</strong><div class="sub">${esc(description)}</div></div><input type="checkbox" class="switch" data-setting="${key}" aria-label="${esc(title)}" ${data.settings[key]?'checked':''}></div>`;
 }
@@ -275,10 +300,37 @@ function renderModal(){if(!modal)return '';let c=modal.clientId?findClient(modal
 if(modal.kind==='client'){return `<div class="modal-wrap" id="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Podopieczny"><div class="row between"><h2>${c?'Edytuj kartotekę':'Nowy podopieczny'}</h2><button class="mini-ico" data-action="close-modal" aria-label="Zamknij">${ico('close')}</button></div>${input('Imię lub nazwa podopiecznego','client-name',c?.name||'','text','maxlength="100" placeholder="np. Jan Kowalski"') }<div class="field"><label>Notatki ogólne (opcjonalne)</label><textarea id="client-notes" rows="3" placeholder="Cel treningowy, wskazówki">${esc(c?.notes||'')}</textarea></div>${btn('save-client',`${ico('check')} Zapisz`,'full big')}</div></div>`;}
 if(modal.kind==='progress'){return `<div class="modal-wrap" id="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Dodaj postęp"><div class="row between"><h2>Zapisz postęp</h2><button class="mini-ico" data-action="close-modal">${ico('close')}</button></div><p class="sub">${esc(c?.name)}</p>${input('Ćwiczenie / umiejętność','progress-exercise','','text','placeholder="np. Podciąganie, front lever"')} ${input('Wynik (opcjonalnie)','progress-result','','text','placeholder="np. 8 powtórzeń, 15 s, 30 kg"')}<div class="field"><label>Notatka trenera</label><textarea id="progress-note" rows="3" placeholder="Co się poprawiło? Co ćwiczyć dalej?"></textarea></div>${btn('save-progress',`${ico('check')} Dodaj wpis`,'full big')}</div></div>`;}
 return '';}
-function render(){let views={home:homeView,group:()=>listView('group'),personal:()=>listView('personal'),library:libraryView,plan:planView,edit:editorView,clients:clientsView,client:clientView,history:historyView,settings:settingsView,timer:timerView};$('#app').innerHTML=shell((views[page]||homeView)())+renderModal();updateOnline();}
+function render(){let views={home:homeView,group:()=>listView('group'),personal:()=>listView('personal'),library:libraryView,plan:planView,edit:editorView,clients:clientsView,client:clientView,history:historyView,'history-detail':historyDetailView,settings:settingsView,timer:timerView};$('#app').innerHTML=shell((views[page]||homeView)())+renderModal();updateOnline();}
 function setField(root,path,v){let [a,b]=path.split('.');if(b){root[a]||={};root[a][b]=v;}else root[a]=v;}
 function updateDraft(target){if(!draft||savingPlan)return;if(target.id==='p-client-new'){draft.inlineClientName=target.value;persistDraftChange();return;}let path=target.dataset.draft;if(path){let v=target.type==='checkbox'?target.checked:target.value;if(target.type==='number')v=asNum(v,0,0,1800);if(path==='clientId'&&v==='__new__')v='';setField(draft,path,v);}if(target.dataset.ex){let ex=draft.exercises.find(e=>e.id===target.dataset.ex);if(ex)ex[target.dataset.exKey]=target.value;}persistDraftChange();}
-function saveSnapshot(p){data.logs.push({id:uid(),planId:p.id,name:p.name,type:p.type,clientId:p.clientId||'',exerciseCount:p.exercises.length,usedTabata:!!p.tabata?.enabled,timestamp:Date.now()});return save();}
+let savingSnapshot=false;
+async function saveSnapshot(p){
+ if(savingSnapshot)return false;
+ savingSnapshot=true;
+ try {
+ const {name,type,date,clientId,exercises,warmup,cooldown,tabata}=p;
+ const entry={id:uid(),planId:p.id,name,type,clientId:clientId||'',exerciseCount:exercises.length,usedTabata:!!tabata?.enabled,timestamp:Date.now(),
+  snapshot:structuredClone({name,type,date,clientId,exercises,warmup,cooldown,tabata})};
+ data.logs.push(entry);
+ if(await save())return true;
+ data.logs=data.logs.filter(l=>l.id!==entry.id);
+ return false;
+ } finally {savingSnapshot=false;}
+}
+let copyingPlan=false;
+async function copyPlan(p){
+ if(!p||copyingPlan)return;
+ copyingPlan=true;
+ try{
+  const copy={...structuredClone(p),id:uid(),name:(p.name||'Trening')+' – kopia',date:today(),createdAt:Date.now(),updatedAt:Date.now(),demo:false};
+  copy.clientId=findClient(copy.clientId)?copy.clientId:'';
+  copy.exercises=copy.exercises.map(x=>({...x,id:uid()}));
+  data.plans.push(copy);
+  if(!await save()){data.plans=data.plans.filter(x=>x.id!==copy.id);return;}
+  goto('plan',copy.id);
+  notify('Utworzono kopię treningu.');
+ }finally{copyingPlan=false;}
+}
 function downloadText(text,filename){let blob=new Blob([text],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 // SPARROW Sound Pack 1 — built-in Web Audio, works without downloading audio files.
 // Individual cues are intentionally isolated to make swapping them for recorded sounds easy.
@@ -728,9 +780,11 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
   case 'add-ex':if(draft){draft.exercises.push({id:uid(),name:'',sets:'',reps:'',load:'',note:''});persistDraftChange();render();}break;
   case 'remove-ex':if(draft){draft.exercises=draft.exercises.filter(x=>x.id!==id);persistDraftChange();render();}break;
   case 'move-ex':{let i=draft?.exercises.findIndex(x=>x.id===id),j=i+Number(button.dataset.dir);if(i>=0&&j>=0&&j<draft.exercises.length){[draft.exercises[i],draft.exercises[j]]=[draft.exercises[j],draft.exercises[i]];persistDraftChange();render();}break;}
-  case 'clone-plan':{let p=findPlan(id);if(!p)break;let c=structuredClone(p);c.id=uid();c.name=p.name+' – kopia';c.date=today();c.createdAt=c.updatedAt=Date.now();c.demo=false;c.exercises=c.exercises.map(x=>({...x,id:uid()}));data.plans.push(c);await save();rememberRoute();planId=c.id;page='plan';pushRoute();render();notify('Utworzono kopię treningu.');break;}
+  case 'clone-plan':await copyPlan(findPlan(id));break;
+  case 'open-log':if(findLog(id))goto('history-detail',id);break;
+  case 'clone-log':await copyPlan(planFromLog(findLog(id)));break;
   case 'delete-plan':{let p=findPlan(id);if(p&&confirm(`Usunąć plan „${p.name}”? Historia wykonanych treningów zostanie zachowana.`)){data.plans=data.plans.filter(x=>x.id!==id);await save();notify('Plan usunięty.');backTo(p.type==='personal'?'personal':'group');}break;}
-  case 'complete-plan':{let p=findPlan(id);if(p){await saveSnapshot(p);notify('Trening dodany do historii.');rememberRoute();page='history';pushRoute();render();}break;}
+  case 'complete-plan':{let p=findPlan(id);if(p&&await saveSnapshot(p)){goto('history');notify('Trening dodany do historii.');}break;}
   case 'add-client-inline':{
    const input=$('#p-client-new');
    if(!(input?.value||'').trim()){notify('Wpisz imię i nazwisko osoby.');input?.focus();break;}
@@ -753,7 +807,7 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
   case 'timer-next':timerMove(1);break;
   case 'timer-backphase':timerMove(-1);break;
   case 'timer-exit':leaveTimer();break;
-  case 'timer-complete':{let p=timer&&findPlan(timer.planId);if(p){await saveSnapshot(p);stopTimer();page='history';replaceRoute();render();notify('Trening zapisany w historii.');}break;}
+  case 'timer-complete':{let p=timer&&findPlan(timer.planId);if(p&&await saveSnapshot(p)){stopTimer();page='history';logId=null;replaceRoute();render();notify('Trening zapisany w historii.');}break;}
   case 'export':downloadText(JSON.stringify({...data,exportedAt:new Date().toISOString()},null,2),'SPARROW-kopia-'+today()+'.json');notify('Pobrano kopię zapasową.');break;
   case 'import':$('#import-file')?.click();break;
   case 'install':if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render();}break;

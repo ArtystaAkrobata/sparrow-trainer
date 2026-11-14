@@ -50,7 +50,7 @@ Prywatna, mobilna aplikacja dla trenera Sparrow Sport Club. Działa na Androidzi
 4. Włącz tryb samolotowy i sprawdź trening oraz zapis postępów.
 5. Utwórz kopię JSON, przywróć ją i zweryfikuj plan oraz kartotekę.
 
-Wersja: **1.0.25 — prototyp do testów na Androidzie, nie finalna aplikacja produkcyjna**.
+Wersja: **1.0.26 — prototyp do testów na Androidzie, nie finalna aplikacja produkcyjna**.
 
 ### Panel Ustawienia v1.0.23
 
@@ -71,3 +71,7 @@ Nowy trening jest zapisywany jako lokalny szkic w trakcie wpisywania. Wróć do 
 ## Sygnał startu ćwiczenia (v1.0.25)
 
 Sygnał GO! korzysta z nowego nagrania z filmu. Pozostałe dźwięki timera są bez zmian.
+
+## Podgląd i powielanie w Historii (v1.0.26)
+
+Dotknij wpisu, aby zobaczyć ćwiczenia, notatki i ustawienia Tabaty, a następnie użyj **Powiel trening**, aby zapisać niezależny plan z dzisiejszą datą. Nowe wpisy przechowują pełną wersję wykonanego treningu. Starsze wpisy pokazują aktualny plan, o ile wciąż istnieje, albo samo podsumowanie.
