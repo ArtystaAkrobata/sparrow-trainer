@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline MVP v1.0.24. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline MVP v1.0.25. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -259,7 +259,7 @@ function settingsView(){
   <h3>${ico('timer')} Poszczególne sygnały</h3>
   <p class="sub">Zostają wyłącznie wybrane nagrania. Wyłączony sygnał nie zostanie zastąpiony innym.</p>
   ${cueToggle('cuePrep','Przygotowanie · 10–1','Głosowe odliczanie przed rozpoczęciem treningu.')}
-  ${cueToggle('cueGo','Start ćwiczenia · GO!','Głos na początku każdego ćwiczenia.')}
+  ${cueToggle('cueGo','Start ćwiczenia · GO!','Sygnał na początku każdego ćwiczenia.')}
   ${cueToggle('cueEnd','Koniec ćwiczenia i zmiany stanowiska','Trzy krótkie piknięcia i długi sygnał końcowy.')}
   ${cueToggle('cueTicks','Tykanie zegara','Podczas zmiany stanowiska i przerw między obwodami.')}
   ${cueToggle('cueBetween','Koniec przerwy między obwodami · 10–1','Głosowe odliczanie ostatnich 10 sekund.')}
@@ -387,7 +387,7 @@ function playEndWorkAudio(remainingMs=3000){
 }
 
 
-// User-provided spoken GO! for the start of every work phase.
+// User-provided recording for the start of every work phase.
 let goSoundBuffer=null,goSoundLoading=null;
 const goSoundSources=new Set();
 function loadGoSound(){
@@ -395,7 +395,7 @@ function loadGoSound(){
  if(goSoundLoading)return goSoundLoading;
  const ctx=ensureAudioContext();
  if(!ctx)return Promise.reject(Error('Przeglądarka nie obsługuje odtwarzania audio.'));
- goSoundLoading=fetch('./assets/start-work-go.ogg.b64').then(r=>{
+ goSoundLoading=fetch('./assets/start-work-go.ogg.b64?v=1.0.25').then(r=>{
   if(!r.ok)throw Error('Nie można pobrać nagrania START.');
   return r.text();
  }).then(encoded=>{
