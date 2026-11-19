@@ -60,3 +60,8 @@
 .home-recent-empty{color:#b7cee7;font-size:13px;line-height:1.55;padding:15px 0;margin:0;border-top:1px solid #395675}
 @media(max-width:360px){.home-command-copy{width:79%;padding-left:15px}.home-command h1{font-size:31px}.home-command-emblem{width:98px;right:3px;top:30px;opacity:.74}.home-mode-main{gap:10px;padding:15px 11px}.home-mode-icon{width:46px;height:46px}.home-mode-icon svg{width:23px;height:23px}.home-mode-arrow{width:14px}.home-mode-foot{padding:8px 10px}.home-mode-new{padding:7px 8px}.home-stations{gap:3px}.home-stations i{width:10px}}
 @media(min-width:600px){.home-command-copy{padding:34px 0 27px 28px}.home-command-emblem{right:32px;top:17px}.home-mode-main{min-height:98px;padding-left:21px}.home-mode-foot{padding-left:21px;padding-right:19px}}
+/* Independent Tabata cue volume. */
+.cue-volume-label{font-weight:700;color:var(--text)}
+#cue-volume{display:block;width:100%;min-height:44px;margin:6px 0 0;padding:0;border:0;border-radius:0;background:transparent;accent-color:#7ebcff;appearance:auto;cursor:pointer}
+.cue-volume-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.cue-volume-card .sub{margin:10px 0 12px}

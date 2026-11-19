@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline MVP v1.0.26. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline MVP v1.0.27. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10,16 +10,18 @@ const asNum=(v, fallback=0,min=0,max=9999)=>{let n=Number(v);return Number.isFin
 const has = (value)=>value!==undefined && value!==null;
 const I={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2"/>',history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',settings:'<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.8 1.8-.06-.06A1.7 1.7 0 0 0 16 18.4a1.7 1.7 0 0 0-1.04 1.56V21H9v-1.04a1.7 1.7 0 0 0-1.04-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.8-1.8.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.04H2v-4h1.04A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88L4.2 7.06l1.8-1.8.06.06A1.7 1.7 0 0 0 8 5.6a1.7 1.7 0 0 0 1.04-1.56V3h5.92v1.04A1.7 1.7 0 0 0 16 5.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.8 1.8-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.56 1.04H22v4h-1.04A1.7 1.7 0 0 0 19.4 15z"/>',plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="m15 18-6-6 6-6"/>',arrow:'<path d="m9 18 6-6-6-6"/>',check:'<path d="M20 6 9 17l-5-5"/>',play:'<path d="m8 5 12 7-12 7z"/>',pause:'<path d="M9 5v14M15 5v14"/>',skip:'<path d="m4 5 9 7-9 7V5zM15 5l7 7-7 7V5z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6M10 10v7m4-7v7"/>',timer:'<circle cx="12" cy="13" r="9"/><path d="M12 13V8M9 2h6"/>',sound:'<path d="M11 5 6 9H3v6h3l5 4zM15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/>',mute:'<path d="M11 5 6 9H3v6h3l5 4zM17 9l5 6m0-6-5 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 21V9m-5 5 5-5 5 5M4 7V3h16v4"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',layers:'<path d="m12 3-9 5 9 5 9-5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',shield:'<path d="m12 22 8-4V6l-8-4-8 4v12zM9 12l2 2 4-4"/>',offline:'<path d="m2 2 20 20M8 9a8 8 0 0 1 8 0M4 5a15 15 0 0 1 13-2M12 20h.01"/>',close:'<path d="M18 6 6 18M6 6l12 12"/>',rotate:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',clipboard:'<rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 4V2h6v2M8 11h8M8 15h8"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 8h.01"/>'};
 const ico = (name,extra='')=>`<svg ${extra} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]||I.info}</svg>`;
-const blankDB=()=>({version:1,plans:[],clients:[],logs:[],settings:{sound:true,vibration:false}});
+const blankDB=()=>({version:1,plans:[],clients:[],logs:[],settings:{sound:true,vibration:false,cueVolume:100}});
+const DEFAULT_CUE_VOLUME=100, MAX_CUE_VOLUME=200;
+const cueVolumeValue=value=>typeof value==='number'&&Number.isFinite(value)?asNum(value,DEFAULT_CUE_VOLUME,0,MAX_CUE_VOLUME):DEFAULT_CUE_VOLUME;
 const AUDIO_CUES=["cuePrep","cueGo","cueEnd","cueTicks","cueBetween","cueFinish"];
 function normalizeSoundSettings(input){
  const raw=input&&typeof input==='object'?input:{};
- const settings={sound:typeof raw.sound==='boolean'?raw.sound:true,vibration:raw.vibration===true};
+ const settings={sound:typeof raw.sound==='boolean'?raw.sound:true,vibration:raw.vibration===true,cueVolume:cueVolumeValue(raw.cueVolume)};
  for(const key of AUDIO_CUES)settings[key]=typeof raw[key]==='boolean'?raw[key]:true;
  return settings;
 }
 function stopAllSparrowSounds(){
- stopFinishSound();stopGoSound();stopPrepVoice();stopEndWorkAudio();stopStationTicks();
+ stopVolumePreview();stopFinishSound();stopGoSound();stopPrepVoice();stopEndWorkAudio();stopStationTicks();
 }
 function preloadEnabledSounds(){
  if(!data.settings.sound)return;
@@ -109,6 +111,7 @@ function backTo(fallback='home'){
 }
 window.addEventListener('popstate',e=>{
  const target=e.state;
+ if(page==='settings'&&target?.page!=='settings')stopVolumePreview();
  if(!target||target.sparrowNav!==SPARROW_NAV_KEY){
   if(page!=='home'){
    if(timer)stopTimer();
@@ -142,7 +145,7 @@ window.addEventListener('popstate',e=>{
  render();
  requestAnimationFrame(()=>window.scrollTo(0,Math.max(0,Number(target.scrollY)||0)));
 });
-function goto(dest,id=null){if(dest===page&&!modal&&(dest==='plan'?id===planId:dest==='client'?id===clientId:dest==='history-detail'?id===logId:true))return;if(timer&&page==='timer'&&dest!=='timer'){if(!confirm('Zakończyć uruchomiony timer?'))return;stopTimer();}rememberRoute();page=dest;planId=(dest==='plan'?id:planId);clientId=(dest==='client'?id:clientId);logId=dest==='history-detail'?id:null;draft=null;newDraftKey=null;modal=null;addingClientInline=false;pushRoute();render();window.scrollTo({top:0,behavior:'instant'});}
+function goto(dest,id=null){if(dest===page&&!modal&&(dest==='plan'?id===planId:dest==='client'?id===clientId:dest==='history-detail'?id===logId:true))return;if(timer&&page==='timer'&&dest!=='timer'){if(!confirm('Zakończyć uruchomiony timer?'))return;stopTimer();}if(page==='settings'&&dest!=='settings')stopVolumePreview();rememberRoute();page=dest;planId=(dest==='plan'?id:planId);clientId=(dest==='client'?id:clientId);logId=dest==='history-detail'?id:null;draft=null;newDraftKey=null;modal=null;addingClientInline=false;pushRoute();render();window.scrollTo({top:0,behavior:'instant'});}
 function shell(content){let isTimer=page==='timer';let navs=[['home','home','Start'],['group','users','Grupowe'],['personal','user','Indywidualne'],['clients','book','Osoby'],['history','history','Historia']];let active=['plan','edit','timer'].includes(page)?((page==='edit'?draft?.type:findPlan(planId)?.type)==='personal'?'personal':'group'):page==='history-detail'?'history':page;
 return `<div class="app-shell"><header class="shell-head"><div class="brand"><img class="brand-logo" src="./assets/icon-192.svg" alt="Logo Sparrow"><div class="brand-text"><strong>SPARROW</strong><small>SPORT CLUB · PANEL TRENERA</small></div></div><div class="head-actions"><button class="tiny-btn" data-action="goto" data-page="library" aria-label="Biblioteka planów">${ico('book')}</button><button class="tiny-btn" data-action="goto" data-page="settings" aria-label="Ustawienia">${ico('settings')}</button></div></header><main class="main" id="main-view">${content}</main>${!isTimer?`<nav class="bottom-nav" aria-label="Główna nawigacja">${navs.map(([p,ic,label])=>`<button type="button" class="nav-item ${active===p?'active':''}" data-action="goto" data-page="${p}" aria-label="${label}" ${active===p?'aria-current="page"':''}>${ico(ic)}<span>${label}</span></button>`).join('')}</nav>`:''}</div>`;}
 function backButton(dest='home'){return `<button class="back" data-action="back" data-fallback="${dest}">${ico('back')} Wróć</button>`;}
@@ -274,11 +277,19 @@ function cueToggle(key,title,description){
  return `<div class="switch-row"><div class="grow"><strong>${esc(title)}</strong><div class="sub">${esc(description)}</div></div><input type="checkbox" class="switch" data-setting="${key}" aria-label="${esc(title)}" ${data.settings[key]?'checked':''}></div>`;
 }
 function settingsView(){
+ const volume=cueVolumeValue(data.settings.cueVolume);
  return `${backButton('home')}
  <div class="title-row"><div><h1>Ustawienia</h1><div class="sub">Dźwięki i wibracje Tabaty</div></div></div>
  <div class="card"><h3>${ico('sound')} Główne przełączniki</h3>
   ${cueToggle('sound','Dźwięki','Włącz lub wycisz wszystkie sygnały treningowe.')}
   ${cueToggle('vibration','Wibracje','Działają niezależnie od dźwięków, jeśli pozwala na to Android.')}
+ </div>
+ <div class="card cue-volume-card">
+  <div class="row between"><label class="cue-volume-label" for="cue-volume">Głośność sygnałów Tabaty</label><output class="pill" id="cue-volume-value" for="cue-volume">${volume}%</output></div>
+  <input type="range" id="cue-volume" min="0" max="${MAX_CUE_VOLUME}" step="5" value="${volume}" aria-valuetext="${volume}%" aria-describedby="cue-volume-help">
+  <div class="cue-volume-scale" aria-hidden="true"><span>0%</span><span>100%</span><span>${MAX_CUE_VOLUME}%</span></div>
+  <p class="sub" id="cue-volume-help">Reguluje tylko dźwięki SPARROW. Odsłuch odtwarza jeden z włączonych sygnałów.</p>
+  ${btn('preview-cue-volume',`${ico('play')} Odsłuchaj`,'secondary full')}
  </div>
  <div class="card" id="sound-cues">
   <h3>${ico('timer')} Poszczególne sygnały</h3>
@@ -291,7 +302,7 @@ function settingsView(){
   ${cueToggle('cueFinish','Koniec całego treningu','Zaakceptowana melodyjna fanfara.')}
  </div>
  <div class="card compact" style="margin-top:18px"><h3>${ico('offline')} Kopia zapasowa</h3><p class="sub">Plany, historia i kartoteki są zapisane na tym telefonie. Eksportuj kopię przed zmianą urządzenia lub usunięciem danych przeglądarki.</p><div class="row wrap">${btn('export',`${ico('download')} Eksportuj kopię`,'secondary')}${btn('import',`${ico('upload')} Przywróć kopię`,'secondary')}</div><input type="file" accept=".json,application/json" id="import-file" hidden><p class="footnote" style="margin:12px 0 0">Plik JSON może zawierać dane podopiecznych — przechowuj go bezpiecznie.</p></div>
- <p class="footnote">Zmiany przełączników zapisują się automatycznie. Kopię zapasową warto regularnie zapisywać poza telefonem.</p>`;
+ <p class="footnote">Ustawienia dźwięku zapisują się automatycznie. Kopię zapasową warto regularnie zapisywać poza telefonem.</p>`;
 }
 function durationPhases(p){let tab=p.tabata,phase=[];const n=Math.max(1,p.exercises.length),r=asNum(tab.rounds,2,1,20),work=asNum(tab.work,60,5,600),rest=asNum(tab.rest,40,0,600),between=asNum(tab.between,120,0,1800),prep=asNum(tab.prep,10,0,120);if(prep)phase.push({kind:'prep',label:'Przygotowanie',sec:prep,round:0,station:0});for(let round=1;round<=r;round++){for(let station=1;station<=n;station++){phase.push({kind:'work',label:p.type==='group'?'ĆWICZENIE':'PRACA',sec:work,round,station});if(station<n&&rest>0)phase.push({kind:'rest',label:'ZMIANA STANOWISKA',sec:rest,round,station});}if(round<r&&between>0)phase.push({kind:'between',label:'PRZERWA MIĘDZY OBWODAMI',sec:between,round,station:n});}return phase;}
 function timerView(){if(!timer)return '<div class="card empty">Timer jest niedostępny.</div>';let p=findPlan(timer.planId),ph=timer.phases[timer.idx],done=timer.idx>=timer.phases.length;if(!p){return '<div class="card empty">Nie znaleziono planu timera.</div>';}let n=p.exercises.length,sec=done?0:Math.max(0,Math.ceil(timer.remainingMs/1000));let ratio=done?0:Math.max(0,Math.min(100,timer.remainingMs/(ph.sec*1000)*100));return `<div class="row between" style="margin-bottom:11px"><button class="back" data-action="timer-exit">${ico('back')} Zakończ timer</button><span class="chip">${ico('offline')} OFFLINE</span></div><div class="timer-screen"><div class="timer-hero ${done?'done':ph?.kind!=='work'?'rest':''}"><div class="eyebrow">SPARROW / ${esc(p.name)}</div><div class="timer-phase" id="timer-phase">${done?'TRENING ZAKOŃCZONY':esc(ph.label)}</div><div class="timer-number" id="timer-count" role="timer" aria-live="off">${fmtTime(sec)}</div><div class="timer-meta" id="timer-meta">${done?'Wszystkie obwody zakończone':ph.kind==='prep'?'Zajmijcie stanowiska':ph.kind==='between'?`Obwód ${ph.round} zakończony`:`Obwód ${ph.round}/${p.tabata.rounds} · Zmiana ${ph.station}/${n}`}</div><div class="timer-progress"><div class="timer-fill" id="timer-fill" style="width:${ratio}%"></div></div><div class="sub">${done?'Świetna robota!':timer.running?'Odliczanie trwa': 'Pauza'}</div></div>
@@ -334,6 +345,76 @@ async function copyPlan(p){
 function downloadText(text,filename){let blob=new Blob([text],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 // SPARROW Sound Pack 1 — built-in Web Audio, works without downloading audio files.
 // Individual cues are intentionally isolated to make swapping them for recorded sounds easy.
+
+// Only SPARROW's cue sources connect to this output. Other apps' music is unaffected.
+let cueMasterGain=null;
+function cueOutput(ctx){
+ if(cueMasterGain)return cueMasterGain;
+ const master=ctx.createGain(), compressor=ctx.createDynamicsCompressor();
+ const guardInput=ctx.createGain(), guard=ctx.createWaveShaper();
+ const curve=new Float32Array(2049);
+ for(let i=0;i<curve.length;i++){
+  const x=4*i/(curve.length-1)-2, a=Math.abs(x);
+  curve[i]=a<=.9?x:Math.sign(x)*(.9+.08*(1-Math.exp(-(a-.9)/.08)));
+ }
+ master.gain.value=cueVolumeValue(data.settings.cueVolume)/100;
+ compressor.threshold.value=-5;compressor.knee.value=8;compressor.ratio.value=4;
+ compressor.attack.value=.003;compressor.release.value=.10;
+ guardInput.gain.value=.5;
+ guard.curve=curve;
+ master.connect(compressor);compressor.connect(guardInput);guardInput.connect(guard);guard.connect(ctx.destination);
+ cueMasterGain=master;
+ return master;
+}
+function applyCueVolume(){
+ if(cueMasterGain)cueMasterGain.gain.setTargetAtTime(cueVolumeValue(data.settings.cueVolume)/100,audioCtx.currentTime,.012);
+}
+function setCueVolume(input){
+ const volume=cueVolumeValue(Number(input.value));
+ data.settings.cueVolume=volume;
+ input.setAttribute('aria-valuetext',volume+'%');
+ const value=$('#cue-volume-value');
+ if(value)value.textContent=volume+'%';
+ applyCueVolume();
+}
+let volumePreviewId=0,volumePreviewSource=null;
+function stopVolumePreview(){
+ volumePreviewId++;
+ const source=volumePreviewSource;
+ volumePreviewSource=null;
+ if(source){try{source.stop();}catch(e){}}
+}
+async function previewCueVolume(){
+ stopVolumePreview();
+ if(!data.settings.sound){notify('Najpierw włącz dźwięki Tabaty.');return;}
+ if(cueVolumeValue(data.settings.cueVolume)===0){notify('Ustaw głośność powyżej 0%, żeby odsłuchać sygnał.');return;}
+ const samples=[
+  [data.settings.cueGo,loadGoSound,.82],
+  [data.settings.cueEnd,loadEndWorkAudio,.95],
+  [data.settings.cuePrep||data.settings.cueBetween,loadPrepVoice,1],
+  [data.settings.cueFinish,loadFinishSound,.94],
+  [data.settings.cueTicks,loadStationTicks,1.65]
+ ];
+ const sample=samples.find(([enabled])=>enabled);
+ if(!sample){notify('Włącz przynajmniej jeden sygnał, żeby go odsłuchać.');return;}
+ const id=volumePreviewId,ctx=ensureAudioContext();
+ if(!ctx){notify('Ta przeglądarka nie obsługuje dźwięku.');return;}
+ try {
+  const [,loadSample,level]=sample;
+  const [buffer]=await Promise.all([loadSample(),ctx.resume()]);
+  if(id!==volumePreviewId||page!=='settings'||!data.settings.sound||!cueVolumeValue(data.settings.cueVolume))return;
+  const source=ctx.createBufferSource(),gain=ctx.createGain(),duration=Math.min(4,buffer.duration),start=ctx.currentTime+.012;
+  source.buffer=buffer;gain.gain.value=level;
+  if(buffer.duration>duration){
+   gain.gain.setValueAtTime(level,start+duration-.065);
+   gain.gain.linearRampToValueAtTime(0,start+duration);
+  }
+  source.connect(gain);gain.connect(cueOutput(ctx));
+  volumePreviewSource=source;
+  source.onended=()=>{if(volumePreviewSource===source)volumePreviewSource=null;};
+  source.start(start,0,duration);
+ }catch(e){if(id===volumePreviewId)notify('Nie udało się odtworzyć próbki dźwięku.');}
+}
 
 function ensureAudioContext(){
  const Audio=window.AudioContext||window.webkitAudioContext;
@@ -381,7 +462,7 @@ function playPrepVoice(remainingMs=10000,betweenRounds=false){
   const source=ctx.createBufferSource(),gain=ctx.createGain();
   source.buffer=prepVoiceBuffer;
   gain.gain.value=1;
-  source.connect(gain);gain.connect(ctx.destination);
+  source.connect(gain);gain.connect(cueOutput(ctx));
   source.onended=()=>{if(prepVoiceSource===source)prepVoiceSource=null;};
   prepVoiceSource=source;
   source.start(ctx.currentTime+.008,offset,duration);
@@ -430,7 +511,7 @@ function playEndWorkAudio(remainingMs=3000){
   if(duration<=0)return false;
   const source=ctx.createBufferSource(),gain=ctx.createGain();
   source.buffer=endWorkBuffer;gain.gain.value=.95;
-  source.connect(gain);gain.connect(ctx.destination);
+  source.connect(gain);gain.connect(cueOutput(ctx));
   endWorkSource=source;
   source.onended=()=>{if(endWorkSource===source)endWorkSource=null;};
   source.start(ctx.currentTime+.008,offset,duration);
@@ -465,7 +546,7 @@ function playGoSound(delay=0){
   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
   const src=ctx.createBufferSource(),gain=ctx.createGain();
   src.buffer=goSoundBuffer;gain.gain.value=.82;
-  src.connect(gain);gain.connect(ctx.destination);
+  src.connect(gain);gain.connect(cueOutput(ctx));
   goSoundSources.add(src);
   src.onended=()=>goSoundSources.delete(src);
   src.start(ctx.currentTime+.012+Math.max(0,delay));
@@ -525,7 +606,7 @@ function playStationTicks(delay=0,preview=false){
   gain.gain.setValueAtTime(0,ctx.currentTime);
   gain.gain.setValueAtTime(.01,start);
   gain.gain.linearRampToValueAtTime(1.65,start+.06);
-  source.connect(gain);gain.connect(ctx.destination);
+  source.connect(gain);gain.connect(cueOutput(ctx));
   stationTickSource=source;stationTickGain=gain;
   source.onended=()=>{if(stationTickSource===source){stationTickSource=null;stationTickGain=null;}};
   source.start(start);
@@ -574,7 +655,7 @@ function playFinishSound(delay=0){
   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
   const src=ctx.createBufferSource(),gain=ctx.createGain();
   src.buffer=finishSoundBuffer;gain.gain.value=.94;
-  src.connect(gain);gain.connect(ctx.destination);
+  src.connect(gain);gain.connect(cueOutput(ctx));
   finishSoundSources.add(src);
   src.onended=()=>finishSoundSources.delete(src);
   src.start(ctx.currentTime+.012+Math.max(0,delay));
@@ -681,9 +762,13 @@ function timerMove(dir){
 function stopTimer(){clearInterval(ticker);stopAllSparrowSounds();timer=null;releaseWake();}
 function leaveTimer(){if(timer&&timer.idx<timer.phases.length&&!confirm('Zakończyć działanie timera?'))return;const id=timer?.planId;stopTimer();if(navigationDepth>0){backTo('plan');return;}page='plan';planId=id;replaceRoute();render();}
 // Event delegation — views are re-rendered as independent screens.
-document.addEventListener('input',e=>{if(e.target?.matches('[data-draft],[data-ex],#p-client-new'))updateDraft(e.target);});
+document.addEventListener('input',e=>{
+ if(e.target?.id==='cue-volume')setCueVolume(e.target);
+ else if(e.target?.matches('[data-draft],[data-ex],#p-client-new'))updateDraft(e.target);
+});
 document.addEventListener('change',async e=>{
  let t=e.target;
+ if(t.id==='cue-volume'){setCueVolume(t);await save();return;}
  if(draft&&!savingPlan&&t.matches('[data-draft]')){
   if(t.dataset.draft==='type'){
    addingClientInline=false;
@@ -700,6 +785,7 @@ document.addEventListener('change',async e=>{
  const key=t.dataset.setting;
  if(key==='sound'||key==='vibration'||AUDIO_CUES.includes(key)){
   data.settings[key]=!!t.checked;
+  if(key!=='vibration')stopVolumePreview();
   if(!t.checked){
    if(key==='sound')stopAllSparrowSounds();
    if(key==='cuePrep'||key==='cueBetween')stopPrepVoice();
@@ -711,11 +797,12 @@ document.addEventListener('change',async e=>{
   await save();
  }
 }
- if(t.id==='import-file'&&t.files[0]){try{let contents=await t.files[0].text(),candidate=JSON.parse(contents);if(!candidate||!Array.isArray(candidate.plans)||!Array.isArray(candidate.clients)||!Array.isArray(candidate.logs)||candidate.version!==1)throw Error('Nieobsługiwany plik kopii.');if(!confirm('Przywrócenie kopii ZASTĄPI wszystkie obecne plany i kartoteki. Czy kontynuować?'))return;data={version:1,plans:candidate.plans,clients:candidate.clients,logs:candidate.logs,settings:normalizeSoundSettings(candidate.settings)};await save();page='home';draft=null;newDraftKey=null;modal=null;replaceRoute();render();notify('Kopia przywrócona.');}catch(err){alert('Nie udało się odczytać kopii: '+err.message);}finally{t.value='';}}
+ if(t.id==='import-file'&&t.files[0]){try{let contents=await t.files[0].text(),candidate=JSON.parse(contents);if(!candidate||!Array.isArray(candidate.plans)||!Array.isArray(candidate.clients)||!Array.isArray(candidate.logs)||candidate.version!==1)throw Error('Nieobsługiwany plik kopii.');if(!confirm('Przywrócenie kopii ZASTĄPI wszystkie obecne plany i kartoteki. Czy kontynuować?'))return;data={version:1,plans:candidate.plans,clients:candidate.clients,logs:candidate.logs,settings:normalizeSoundSettings(candidate.settings)};stopVolumePreview();applyCueVolume();await save();page='home';draft=null;newDraftKey=null;modal=null;replaceRoute();render();notify('Kopia przywrócona.');}catch(err){alert('Nie udało się odczytać kopii: '+err.message);}finally{t.value='';}}
 });
 document.addEventListener('click',async e=>{let button=e.target.closest('[data-action]');if(!button)return;let a=button.dataset.action,id=button.dataset.id;if(savingPlan)return;try{
  switch(a){
   case 'goto':goto(button.dataset.page,id);break;
+  case 'preview-cue-volume':await previewCueVolume();break;
   case 'back':backTo(button.dataset.fallback||'home');break;
   case 'open-plan':goto('plan',id);break;
   case 'new-plan':{

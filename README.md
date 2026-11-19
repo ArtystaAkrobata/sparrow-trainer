@@ -50,7 +50,7 @@ Prywatna, mobilna aplikacja dla trenera Sparrow Sport Club. Działa na Androidzi
 4. Włącz tryb samolotowy i sprawdź trening oraz zapis postępów.
 5. Utwórz kopię JSON, przywróć ją i zweryfikuj plan oraz kartotekę.
 
-Wersja: **1.0.26 — prototyp do testów na Androidzie, nie finalna aplikacja produkcyjna**.
+Wersja: **1.0.27 — prototyp do testów na Androidzie, nie finalna aplikacja produkcyjna**.
 
 ### Panel Ustawienia v1.0.23
 
@@ -75,3 +75,7 @@ Sygnał GO! korzysta z nowego nagrania z filmu. Pozostałe dźwięki timera są 
 ## Podgląd i powielanie w Historii (v1.0.26)
 
 Dotknij wpisu, aby zobaczyć ćwiczenia, notatki i ustawienia Tabaty, a następnie użyj **Powiel trening**, aby zapisać niezależny plan z dzisiejszą datą. Nowe wpisy przechowują pełną wersję wykonanego treningu. Starsze wpisy pokazują aktualny plan, o ile wciąż istnieje, albo samo podsumowanie.
+
+## Głośność sygnałów Tabaty (v1.0.27)
+
+W **Ustawieniach** znajduje się suwak **Głośność sygnałów Tabaty** (0–200%, startowo 100%) i przycisk **Odsłuchaj**. Suwak zmienia tylko sygnały aplikacji i zapamiętuje ustawienie na urządzeniu. Odsłuch korzysta z włączonych sygnałów i nie uruchamia timera.
