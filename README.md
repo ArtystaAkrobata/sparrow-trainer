@@ -50,7 +50,7 @@ Prywatna, mobilna aplikacja dla trenera Sparrow Sport Club. Działa na Androidzi
 4. Włącz tryb samolotowy i sprawdź trening oraz zapis postępów.
 5. Utwórz kopię JSON, przywróć ją i zweryfikuj plan oraz kartotekę.
 
-Wersja: **1.0.27 — prototyp do testów na Androidzie, nie finalna aplikacja produkcyjna**.
+Wersja: **1.0.28 — prototyp do testów na Androidzie, nie finalna aplikacja produkcyjna**.
 
 ### Panel Ustawienia v1.0.23
 
@@ -79,3 +79,7 @@ Dotknij wpisu, aby zobaczyć ćwiczenia, notatki i ustawienia Tabaty, a następn
 ## Głośność sygnałów Tabaty (v1.0.27)
 
 W **Ustawieniach** znajduje się suwak **Głośność sygnałów Tabaty** (0–200%, startowo 100%) i przycisk **Odsłuchaj**. Suwak zmienia tylko sygnały aplikacji i zapamiętuje ustawienie na urządzeniu. Odsłuch korzysta z włączonych sygnałów i nie uruchamia timera.
+
+## Mocniejsze sygnały i zwijane ustawienia (v1.0.28)
+
+Ustawienia są podzielone na cztery rozwijane kafelki. Otwórz **Głośność sygnałów Tabaty**, ustaw poziom (0–400%) i wybierz **Odsłuchaj**. Zakres powyżej 200% dodaje wzmocnienie po kompresji i przed ogranicznikiem szczytów. Poziom zapisany przed aktualizacją pozostaje bez zmian.

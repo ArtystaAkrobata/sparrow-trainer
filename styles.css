@@ -61,7 +61,18 @@
 @media(max-width:360px){.home-command-copy{width:79%;padding-left:15px}.home-command h1{font-size:31px}.home-command-emblem{width:98px;right:3px;top:30px;opacity:.74}.home-mode-main{gap:10px;padding:15px 11px}.home-mode-icon{width:46px;height:46px}.home-mode-icon svg{width:23px;height:23px}.home-mode-arrow{width:14px}.home-mode-foot{padding:8px 10px}.home-mode-new{padding:7px 8px}.home-stations{gap:3px}.home-stations i{width:10px}}
 @media(min-width:600px){.home-command-copy{padding:34px 0 27px 28px}.home-command-emblem{right:32px;top:17px}.home-mode-main{min-height:98px;padding-left:21px}.home-mode-foot{padding-left:21px;padding-right:19px}}
 /* Independent Tabata cue volume. */
-.cue-volume-label{font-weight:700;color:var(--text)}
 #cue-volume{display:block;width:100%;min-height:44px;margin:6px 0 0;padding:0;border:0;border-radius:0;background:transparent;accent-color:#7ebcff;appearance:auto;cursor:pointer}
 .cue-volume-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
-.cue-volume-card .sub{margin:10px 0 12px}
+#volume-tile .sub{margin:10px 0 12px}
+.settings-tile.card{padding:0}
+.settings-tile>summary{display:flex;justify-content:flex-start;gap:10px;padding:12px;min-height:58px;border-radius:inherit}
+.settings-tile[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.settings-tile-icon,.settings-tile-chevron{flex:none;display:grid;place-items:center;color:#97c7f8}
+.settings-tile-icon{width:34px;height:34px;border-radius:10px;background:#1e3c60}
+.settings-tile-title{min-width:0;flex:1;line-height:1.25;overflow-wrap:anywhere}
+.settings-tile>summary .pill{flex:none}
+.settings-tile-chevron svg{width:15px;height:15px}
+.settings-tile[open] .settings-tile-chevron svg{transform:rotate(180deg)}
+.settings-tile-body{padding:12px 15px 15px}
+.settings-tile-body>p:first-child{margin-top:0}
+.settings-tile-body .footnote{margin:12px 0 0}

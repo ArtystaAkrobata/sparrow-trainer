@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline MVP v1.0.27. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline MVP v1.0.28. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,7 +11,7 @@ const has = (value)=>value!==undefined && value!==null;
 const I={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2"/>',history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',settings:'<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.8 1.8-.06-.06A1.7 1.7 0 0 0 16 18.4a1.7 1.7 0 0 0-1.04 1.56V21H9v-1.04a1.7 1.7 0 0 0-1.04-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.8-1.8.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.04H2v-4h1.04A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88L4.2 7.06l1.8-1.8.06.06A1.7 1.7 0 0 0 8 5.6a1.7 1.7 0 0 0 1.04-1.56V3h5.92v1.04A1.7 1.7 0 0 0 16 5.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.8 1.8-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.56 1.04H22v4h-1.04A1.7 1.7 0 0 0 19.4 15z"/>',plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="m15 18-6-6 6-6"/>',arrow:'<path d="m9 18 6-6-6-6"/>',check:'<path d="M20 6 9 17l-5-5"/>',play:'<path d="m8 5 12 7-12 7z"/>',pause:'<path d="M9 5v14M15 5v14"/>',skip:'<path d="m4 5 9 7-9 7V5zM15 5l7 7-7 7V5z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6M10 10v7m4-7v7"/>',timer:'<circle cx="12" cy="13" r="9"/><path d="M12 13V8M9 2h6"/>',sound:'<path d="M11 5 6 9H3v6h3l5 4zM15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/>',mute:'<path d="M11 5 6 9H3v6h3l5 4zM17 9l5 6m0-6-5 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 21V9m-5 5 5-5 5 5M4 7V3h16v4"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',layers:'<path d="m12 3-9 5 9 5 9-5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',shield:'<path d="m12 22 8-4V6l-8-4-8 4v12zM9 12l2 2 4-4"/>',offline:'<path d="m2 2 20 20M8 9a8 8 0 0 1 8 0M4 5a15 15 0 0 1 13-2M12 20h.01"/>',close:'<path d="M18 6 6 18M6 6l12 12"/>',rotate:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',clipboard:'<rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 4V2h6v2M8 11h8M8 15h8"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 8h.01"/>'};
 const ico = (name,extra='')=>`<svg ${extra} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]||I.info}</svg>`;
 const blankDB=()=>({version:1,plans:[],clients:[],logs:[],settings:{sound:true,vibration:false,cueVolume:100}});
-const DEFAULT_CUE_VOLUME=100, MAX_CUE_VOLUME=200;
+const DEFAULT_CUE_VOLUME=100, MAX_CUE_VOLUME=400;
 const cueVolumeValue=value=>typeof value==='number'&&Number.isFinite(value)?asNum(value,DEFAULT_CUE_VOLUME,0,MAX_CUE_VOLUME):DEFAULT_CUE_VOLUME;
 const AUDIO_CUES=["cuePrep","cueGo","cueEnd","cueTicks","cueBetween","cueFinish"];
 function normalizeSoundSettings(input){
@@ -276,23 +276,27 @@ function historyDetailView(){
 function cueToggle(key,title,description){
  return `<div class="switch-row"><div class="grow"><strong>${esc(title)}</strong><div class="sub">${esc(description)}</div></div><input type="checkbox" class="switch" data-setting="${key}" aria-label="${esc(title)}" ${data.settings[key]?'checked':''}></div>`;
 }
+function settingsTile(id,icon,title,body,badge=''){
+ return `<details class="card settings-tile" id="${id}">
+  <summary><span class="settings-tile-icon">${ico(icon)}</span><span class="settings-tile-title">${esc(title)}</span>${badge}<span class="settings-tile-chevron">${ico('down')}</span></summary>
+  <div class="settings-tile-body">${body}</div>
+ </details>`;
+}
 function settingsView(){
  const volume=cueVolumeValue(data.settings.cueVolume);
  return `${backButton('home')}
  <div class="title-row"><div><h1>Ustawienia</h1><div class="sub">Dźwięki i wibracje Tabaty</div></div></div>
- <div class="card"><h3>${ico('sound')} Główne przełączniki</h3>
+ ${settingsTile('volume-tile','sound','Głośność sygnałów Tabaty',`
+  <input type="range" id="cue-volume" min="0" max="${MAX_CUE_VOLUME}" step="5" value="${volume}" aria-label="Głośność sygnałów Tabaty" aria-valuetext="${volume}%" aria-describedby="cue-volume-help">
+  <div class="cue-volume-scale" aria-hidden="true"><span>0%</span><span>100%</span><span>200%</span><span>300%</span><span>${MAX_CUE_VOLUME}%</span></div>
+  <p class="sub" id="cue-volume-help">Powyżej 200% sygnały dostają dodatkowe wzmocnienie. Głośność muzyki pozostaje bez zmian.</p>
+  ${btn('preview-cue-volume',`${ico('play')} Odsłuchaj`,'secondary full')}
+ `,`<span class="pill" id="cue-volume-value">${volume}%</span>`)}
+ ${settingsTile('sound-switches','settings','Dźwięki i wibracje',`
   ${cueToggle('sound','Dźwięki','Włącz lub wycisz wszystkie sygnały treningowe.')}
   ${cueToggle('vibration','Wibracje','Działają niezależnie od dźwięków, jeśli pozwala na to Android.')}
- </div>
- <div class="card cue-volume-card">
-  <div class="row between"><label class="cue-volume-label" for="cue-volume">Głośność sygnałów Tabaty</label><output class="pill" id="cue-volume-value" for="cue-volume">${volume}%</output></div>
-  <input type="range" id="cue-volume" min="0" max="${MAX_CUE_VOLUME}" step="5" value="${volume}" aria-valuetext="${volume}%" aria-describedby="cue-volume-help">
-  <div class="cue-volume-scale" aria-hidden="true"><span>0%</span><span>100%</span><span>${MAX_CUE_VOLUME}%</span></div>
-  <p class="sub" id="cue-volume-help">Reguluje tylko dźwięki SPARROW. Odsłuch odtwarza jeden z włączonych sygnałów.</p>
-  ${btn('preview-cue-volume',`${ico('play')} Odsłuchaj`,'secondary full')}
- </div>
- <div class="card" id="sound-cues">
-  <h3>${ico('timer')} Poszczególne sygnały</h3>
+ `)}
+ ${settingsTile('sound-cues','timer','Poszczególne sygnały',`
   <p class="sub">Zostają wyłącznie wybrane nagrania. Wyłączony sygnał nie zostanie zastąpiony innym.</p>
   ${cueToggle('cuePrep','Przygotowanie · 10–1','Głosowe odliczanie przed rozpoczęciem treningu.')}
   ${cueToggle('cueGo','Start ćwiczenia · GO!','Sygnał na początku każdego ćwiczenia.')}
@@ -300,8 +304,13 @@ function settingsView(){
   ${cueToggle('cueTicks','Tykanie zegara','Podczas zmiany stanowiska i przerw między obwodami.')}
   ${cueToggle('cueBetween','Koniec przerwy między obwodami · 10–1','Głosowe odliczanie ostatnich 10 sekund.')}
   ${cueToggle('cueFinish','Koniec całego treningu','Zaakceptowana melodyjna fanfara.')}
- </div>
- <div class="card compact" style="margin-top:18px"><h3>${ico('offline')} Kopia zapasowa</h3><p class="sub">Plany, historia i kartoteki są zapisane na tym telefonie. Eksportuj kopię przed zmianą urządzenia lub usunięciem danych przeglądarki.</p><div class="row wrap">${btn('export',`${ico('download')} Eksportuj kopię`,'secondary')}${btn('import',`${ico('upload')} Przywróć kopię`,'secondary')}</div><input type="file" accept=".json,application/json" id="import-file" hidden><p class="footnote" style="margin:12px 0 0">Plik JSON może zawierać dane podopiecznych — przechowuj go bezpiecznie.</p></div>
+ `)}
+ ${settingsTile('backup-tile','offline','Kopia zapasowa',`
+  <p class="sub">Plany, historia i kartoteki są zapisane na tym telefonie. Eksportuj kopię przed zmianą urządzenia lub usunięciem danych przeglądarki.</p>
+  <div class="row wrap">${btn('export',`${ico('download')} Eksportuj kopię`,'secondary')}${btn('import',`${ico('upload')} Przywróć kopię`,'secondary')}</div>
+  <input type="file" accept=".json,application/json" id="import-file" hidden>
+  <p class="footnote">Plik JSON może zawierać dane podopiecznych — przechowuj go bezpiecznie.</p>
+ `)}
  <p class="footnote">Ustawienia dźwięku zapisują się automatycznie. Kopię zapasową warto regularnie zapisywać poza telefonem.</p>`;
 }
 function durationPhases(p){let tab=p.tabata,phase=[];const n=Math.max(1,p.exercises.length),r=asNum(tab.rounds,2,1,20),work=asNum(tab.work,60,5,600),rest=asNum(tab.rest,40,0,600),between=asNum(tab.between,120,0,1800),prep=asNum(tab.prep,10,0,120);if(prep)phase.push({kind:'prep',label:'Przygotowanie',sec:prep,round:0,station:0});for(let round=1;round<=r;round++){for(let station=1;station<=n;station++){phase.push({kind:'work',label:p.type==='group'?'ĆWICZENIE':'PRACA',sec:work,round,station});if(station<n&&rest>0)phase.push({kind:'rest',label:'ZMIANA STANOWISKA',sec:rest,round,station});}if(round<r&&between>0)phase.push({kind:'between',label:'PRZERWA MIĘDZY OBWODAMI',sec:between,round,station:n});}return phase;}
@@ -347,27 +356,37 @@ function downloadText(text,filename){let blob=new Blob([text],{type:'application
 // Individual cues are intentionally isolated to make swapping them for recorded sounds easy.
 
 // Only SPARROW's cue sources connect to this output. Other apps' music is unaffected.
-let cueMasterGain=null;
+let cueMasterGain=null,cueMakeupGain=null;
+function cueGainStages(volume){
+ const linear=cueVolumeValue(volume)/100;
+ if(linear<=2)return [linear,1];
+ // Apply most of the extra boost after compression so it is not compressed away.
+ const before=2+(linear-2)*.30;
+ return [before,linear/before];
+}
 function cueOutput(ctx){
  if(cueMasterGain)return cueMasterGain;
- const master=ctx.createGain(), compressor=ctx.createDynamicsCompressor();
+ const master=ctx.createGain(), compressor=ctx.createDynamicsCompressor(), makeup=ctx.createGain();
  const guardInput=ctx.createGain(), guard=ctx.createWaveShaper();
  const curve=new Float32Array(2049);
  for(let i=0;i<curve.length;i++){
-  const x=4*i/(curve.length-1)-2, a=Math.abs(x);
+  const x=8*i/(curve.length-1)-4, a=Math.abs(x);
   curve[i]=a<=.9?x:Math.sign(x)*(.9+.08*(1-Math.exp(-(a-.9)/.08)));
  }
- master.gain.value=cueVolumeValue(data.settings.cueVolume)/100;
+ [master.gain.value,makeup.gain.value]=cueGainStages(data.settings.cueVolume);
  compressor.threshold.value=-5;compressor.knee.value=8;compressor.ratio.value=4;
  compressor.attack.value=.003;compressor.release.value=.10;
- guardInput.gain.value=.5;
+ guardInput.gain.value=.25;
  guard.curve=curve;
- master.connect(compressor);compressor.connect(guardInput);guardInput.connect(guard);guard.connect(ctx.destination);
- cueMasterGain=master;
+ master.connect(compressor);compressor.connect(makeup);makeup.connect(guardInput);guardInput.connect(guard);guard.connect(ctx.destination);
+ cueMasterGain=master;cueMakeupGain=makeup;
  return master;
 }
 function applyCueVolume(){
- if(cueMasterGain)cueMasterGain.gain.setTargetAtTime(cueVolumeValue(data.settings.cueVolume)/100,audioCtx.currentTime,.012);
+ if(!cueMasterGain)return;
+ const [before,after]=cueGainStages(data.settings.cueVolume),now=audioCtx.currentTime;
+ cueMasterGain.gain.setTargetAtTime(before,now,.012);
+ cueMakeupGain.gain.setTargetAtTime(after,now,.012);
 }
 function setCueVolume(input){
  const volume=cueVolumeValue(Number(input.value));
@@ -402,7 +421,7 @@ async function previewCueVolume(){
  try {
   const [,loadSample,level]=sample;
   const [buffer]=await Promise.all([loadSample(),ctx.resume()]);
-  if(id!==volumePreviewId||page!=='settings'||!data.settings.sound||!cueVolumeValue(data.settings.cueVolume))return;
+  if(id!==volumePreviewId||page!=='settings'||$('#volume-tile')?.open===false||!data.settings.sound||!cueVolumeValue(data.settings.cueVolume))return;
   const source=ctx.createBufferSource(),gain=ctx.createGain(),duration=Math.min(4,buffer.duration),start=ctx.currentTime+.012;
   source.buffer=buffer;gain.gain.value=level;
   if(buffer.duration>duration){
@@ -762,6 +781,7 @@ function timerMove(dir){
 function stopTimer(){clearInterval(ticker);stopAllSparrowSounds();timer=null;releaseWake();}
 function leaveTimer(){if(timer&&timer.idx<timer.phases.length&&!confirm('Zakończyć działanie timera?'))return;const id=timer?.planId;stopTimer();if(navigationDepth>0){backTo('plan');return;}page='plan';planId=id;replaceRoute();render();}
 // Event delegation — views are re-rendered as independent screens.
+document.addEventListener('toggle',e=>{if(e.target?.id==='volume-tile'&&!e.target.open)stopVolumePreview();},true);
 document.addEventListener('input',e=>{
  if(e.target?.id==='cue-volume')setCueVolume(e.target);
  else if(e.target?.matches('[data-draft],[data-ex],#p-client-new'))updateDraft(e.target);
