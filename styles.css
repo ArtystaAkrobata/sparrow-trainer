@@ -76,3 +76,12 @@
 .settings-tile-body{padding:12px 15px 15px}
 .settings-tile-body>p:first-child{margin-top:0}
 .settings-tile-body .footnote{margin:12px 0 0}
+
+/* Discreet support link beneath the club emblem on the home screen. */
+.home-command-top{position:relative;min-height:clamp(180px,calc(31vw + 69px),244px)}
+.home-command-side{position:absolute;z-index:3;top:23px;right:9px;width:clamp(96px,31%,171px);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.home-command-side .home-command-emblem{position:relative;top:auto;right:auto;width:100%}
+.home-coffee{pointer-events:auto;display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #6395c36b;border-radius:13px;color:#c2e4ff;background:linear-gradient(145deg,#244b7a99,#102e5299);box-shadow:inset 0 1px 0 #d9edff14;text-decoration:none}
+.home-coffee:active{transform:translateY(1px);background:#235486}
+@media(max-width:360px){.home-command-top{min-height:180px}.home-command-side{top:26px;right:3px;width:98px}}
+@media(min-width:600px){.home-command-side{top:17px;right:32px}.home-command-top{min-height:237px}}
