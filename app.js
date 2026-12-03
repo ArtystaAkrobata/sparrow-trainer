@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline MVP v1.0.29. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline MVP v1.0.30. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -165,12 +165,19 @@ function homeView(){
  const plans=[...data.plans].sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)).slice(0,3);
  const dateLabel=new Intl.DateTimeFormat('pl-PL',{day:'numeric',month:'short'}).format(new Date());
  return `<section class="home-command" aria-labelledby="home-main-title">
+  <div class="home-command-top">
   <div class="home-command-copy">
    <span class="home-command-caption">Sparrow Sport Club</span>
    <h1 id="home-main-title">Zaplanuj.<span>Poprowadź.</span></h1>
    <p>Zajęcia, plany i postępy. Wszystko pod ręką.</p>
   </div>
-  <div class="home-command-emblem"><img src="./assets/sparrow-badge.svg" alt="Godło Sparrow Sport Club"></div>
+  <div class="home-command-side">
+   <div class="home-command-emblem"><img src="./assets/sparrow-badge.svg" alt="Godło Sparrow Sport Club"></div>
+   <a class="home-coffee" href="https://buycoffee.to/artystaakrobata" target="_blank" rel="noopener noreferrer" aria-label="Postaw twórcy SPARROW wirtualną kawę (otwiera nową kartę, wymaga internetu)" title="Postaw mi kawę">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM16 10h2a2.5 2.5 0 0 1 0 5h-2M3 21h16M8 3v3m4-3v3"/></svg>
+   </a>
+  </div>
+  </div>
   <div class="home-command-bottom"><span class="home-online"><span class="home-online-dot" aria-hidden="true"></span><span id="net-state">Tryb lokalny · gotowy offline</span></span><time datetime="${today()}">${esc(dateLabel)}</time></div>
  </section>
  <section class="home-modes" aria-labelledby="home-mode-title">
@@ -201,14 +208,6 @@ function homeView(){
  <section class="home-recent" aria-labelledby="home-recent-title">
   <div class="home-section-heading"><h2 id="home-recent-title">Ostatnie plany</h2><button class="home-all" type="button" data-action="goto" data-page="library">Biblioteka ${ico('arrow')}</button></div>
   ${plans.length?`<div class="home-recent-list">${plans.map(homeRecentRow).join('')}</div>`:`<p class="home-recent-empty">Nie ma jeszcze zapisanych planów. Wybierz rodzaj treningu i utwórz pierwszy plan.</p>`}
- </section>
- <section class="card" aria-labelledby="coffee-title" style="margin-top:20px">
-  <div class="row" style="align-items:center;margin-bottom:12px">
-   <span class="home-recent-icon" style="flex:none;width:46px;height:46px;font-size:25px" aria-hidden="true">☕</span>
-   <div class="grow"><h3 id="coffee-title" style="margin:0 0 5px">Wesprzyj rozwój SPARROW</h3><p class="sub" style="margin:0">Podoba Ci się aplikacja? Postaw jej twórcy wirtualną kawę!</p></div>
-  </div>
-  <a class="button full" style="text-decoration:none;width:100%" href="https://buycoffee.to/artystaakrobata" target="_blank" rel="noopener noreferrer">☕ Postaw mi kawę</a>
-  <p class="footnote" style="text-align:center;margin:10px 0 0">Dobrowolne wsparcie · Wymaga internetu</p>
  </section>`;
 }
 function listView(type){let group=type==='group',arr=data.plans.filter(p=>p.type===type).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return `<div class="title-row"><div><div class="eyebrow">SPARROW SPORT CLUB</div><h1>${group?'Trening grupowy':'Trening indywidualny'}</h1><div class="sub">${group?'Obwody i lista ćwiczeń':'Plany dopasowane do podopiecznych'}</div></div></div>${btn('new-plan',`${ico('plus')} ${newPlanLabel(type,'','Utwórz nowy plan')}`,'full','data-type="'+type+'"')}<div class="section-title">ZAPISANE PLANY · ${arr.length}</div>${arr.length?arr.map(planCard).join(''):`<div class="card empty">${ico('clipboard')}<strong>Nie ma jeszcze treningów</strong><p>Zapisz pierwszy plan, aby móc do niego wracać.</p></div>`}${!group?`<div class="section-title">PODOPIECZNI</div>${btn('goto',`${ico('users')} Otwórz kartoteki`,'secondary full','data-page="clients"')}`:''}`;}
