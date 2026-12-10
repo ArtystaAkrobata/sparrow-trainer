@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline MVP v1.0.30. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline v1.1.0. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10,7 +10,7 @@ const asNum=(v, fallback=0,min=0,max=9999)=>{let n=Number(v);return Number.isFin
 const has = (value)=>value!==undefined && value!==null;
 const I={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2"/>',history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',settings:'<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.8 1.8-.06-.06A1.7 1.7 0 0 0 16 18.4a1.7 1.7 0 0 0-1.04 1.56V21H9v-1.04a1.7 1.7 0 0 0-1.04-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.8-1.8.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.04H2v-4h1.04A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88L4.2 7.06l1.8-1.8.06.06A1.7 1.7 0 0 0 8 5.6a1.7 1.7 0 0 0 1.04-1.56V3h5.92v1.04A1.7 1.7 0 0 0 16 5.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.8 1.8-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.56 1.04H22v4h-1.04A1.7 1.7 0 0 0 19.4 15z"/>',plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="m15 18-6-6 6-6"/>',arrow:'<path d="m9 18 6-6-6-6"/>',check:'<path d="M20 6 9 17l-5-5"/>',play:'<path d="m8 5 12 7-12 7z"/>',pause:'<path d="M9 5v14M15 5v14"/>',skip:'<path d="m4 5 9 7-9 7V5zM15 5l7 7-7 7V5z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6M10 10v7m4-7v7"/>',timer:'<circle cx="12" cy="13" r="9"/><path d="M12 13V8M9 2h6"/>',sound:'<path d="M11 5 6 9H3v6h3l5 4zM15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/>',mute:'<path d="M11 5 6 9H3v6h3l5 4zM17 9l5 6m0-6-5 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 21V9m-5 5 5-5 5 5M4 7V3h16v4"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',layers:'<path d="m12 3-9 5 9 5 9-5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',shield:'<path d="m12 22 8-4V6l-8-4-8 4v12zM9 12l2 2 4-4"/>',offline:'<path d="m2 2 20 20M8 9a8 8 0 0 1 8 0M4 5a15 15 0 0 1 13-2M12 20h.01"/>',close:'<path d="M18 6 6 18M6 6l12 12"/>',rotate:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',clipboard:'<rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 4V2h6v2M8 11h8M8 15h8"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 8h.01"/>'};
 const ico = (name,extra='')=>`<svg ${extra} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]||I.info}</svg>`;
-const blankDB=()=>({version:1,plans:[],clients:[],logs:[],settings:{sound:true,vibration:false,cueVolume:100}});
+const blankDB=()=>({version:1,plans:[],clients:[],logs:[],events:[],settings:{sound:true,vibration:false,cueVolume:100}});
 const DEFAULT_CUE_VOLUME=100, MAX_CUE_VOLUME=400;
 const cueVolumeValue=value=>typeof value==='number'&&Number.isFinite(value)?asNum(value,DEFAULT_CUE_VOLUME,0,MAX_CUE_VOLUME):DEFAULT_CUE_VOLUME;
 const AUDIO_CUES=["cuePrep","cueGo","cueEnd","cueTicks","cueBetween","cueFinish"];
@@ -21,7 +21,7 @@ function normalizeSoundSettings(input){
  return settings;
 }
 function stopAllSparrowSounds(){
- stopVolumePreview();stopFinishSound();stopGoSound();stopPrepVoice();stopEndWorkAudio();stopStationTicks();
+ cancelTimeline();stopVolumePreview();stopFinishSound();stopGoSound();stopPrepVoice();stopEndWorkAudio();stopStationTicks();
 }
 function preloadEnabledSounds(){
  if(!data.settings.sound)return;
@@ -43,13 +43,16 @@ async function init(){
   try{dbHandle=await openDB();let d=await dbGet('data');if(d&&Array.isArray(d.plans)&&Array.isArray(d.clients)&&Array.isArray(d.logs)){data=d;}else{data=blankDB();data.plans=[demoPlan()];await save();}}
   catch(e){console.warn('IndexedDB unavailable, using local storage',e);storageKind='localStorage';try{const raw=localStorage.getItem('sparrow-local-fallback');if(raw){const obj=JSON.parse(raw);if(obj&&Array.isArray(obj.plans)&&Array.isArray(obj.clients)&&Array.isArray(obj.logs))data=obj;else throw Error('invalid');}else{data=blankDB();data.plans=[demoPlan()];await save();}}catch(e2){data=blankDB();data.plans=[demoPlan()];}}
   data.settings=normalizeSoundSettings(data.settings);
+  if(!Array.isArray(data.events))data.events=[];
   await save();
   preloadEnabledSounds();
   render();navigationReady=true;history.replaceState(routeState(0),'');
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(e=>console.info('Offline install unavailable:',e));
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(page==='settings')render();});
   window.addEventListener('online',()=>updateOnline());window.addEventListener('offline',()=>updateOnline());
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(timer?.running)requestWake();}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(timer?.running){requestWake();recoverTimerAudio();}}});
+  window.addEventListener('focus',()=>{if(timer?.running)recoverTimerAudio();});
+  document.addEventListener('pointerdown',()=>{if(timer?.running&&audioCtx?.state!=='running')recoverTimerAudio();});
 }
 const findPlan=id=>data.plans.find(p=>p.id===id);
 const findClient=id=>data.clients.find(c=>c.id===id);
@@ -146,7 +149,7 @@ window.addEventListener('popstate',e=>{
  requestAnimationFrame(()=>window.scrollTo(0,Math.max(0,Number(target.scrollY)||0)));
 });
 function goto(dest,id=null){if(dest===page&&!modal&&(dest==='plan'?id===planId:dest==='client'?id===clientId:dest==='history-detail'?id===logId:true))return;if(timer&&page==='timer'&&dest!=='timer'){if(!confirm('Zakończyć uruchomiony timer?'))return;stopTimer();}if(page==='settings'&&dest!=='settings')stopVolumePreview();rememberRoute();page=dest;planId=(dest==='plan'?id:planId);clientId=(dest==='client'?id:clientId);logId=dest==='history-detail'?id:null;draft=null;newDraftKey=null;modal=null;addingClientInline=false;pushRoute();render();window.scrollTo({top:0,behavior:'instant'});}
-function shell(content){let isTimer=page==='timer';let navs=[['home','home','Start'],['group','users','Grupowe'],['personal','user','Indywidualne'],['clients','book','Osoby'],['history','history','Historia']];let active=['plan','edit','timer'].includes(page)?((page==='edit'?draft?.type:findPlan(planId)?.type)==='personal'?'personal':'group'):page==='history-detail'?'history':page;
+function shell(content){let isTimer=page==='timer';let navs=[['home','home','Start'],['group','users','Grupowe'],['personal','user','Indywidualne'],['clients','book','Osoby'],['calendar','calendar','Kalendarz'],['history','history','Historia']];let active=['plan','edit','timer'].includes(page)?((page==='edit'?draft?.type:findPlan(planId)?.type)==='personal'?'personal':'group'):page==='history-detail'?'history':page;
 return `<div class="app-shell"><header class="shell-head"><div class="brand"><img class="brand-logo" src="./assets/icon-192.svg" alt="Logo Sparrow"><div class="brand-text"><strong>SPARROW</strong><small>SPORT CLUB · PANEL TRENERA</small></div></div><div class="head-actions"><button class="tiny-btn" data-action="goto" data-page="library" aria-label="Biblioteka planów">${ico('book')}</button><button class="tiny-btn" data-action="goto" data-page="settings" aria-label="Ustawienia">${ico('settings')}</button></div></header><main class="main" id="main-view">${content}</main>${!isTimer?`<nav class="bottom-nav" aria-label="Główna nawigacja">${navs.map(([p,ic,label])=>`<button type="button" class="nav-item ${active===p?'active':''}" data-action="goto" data-page="${p}" aria-label="${label}" ${active===p?'aria-current="page"':''}>${ico(ic)}<span>${label}</span></button>`).join('')}</nav>`:''}</div>`;}
 function backButton(dest='home'){return `<button class="back" data-action="back" data-fallback="${dest}">${ico('back')} Wróć</button>`;}
 function btn(action,title,cl='secondary',attrs=''){return `<button type="button" class="button ${cl}" data-action="${action}" ${attrs}>${title}</button>`;}
@@ -205,6 +208,7 @@ function homeView(){
    </div>
   </div>
  </section>
+ <div class="card compact"><button class="list-card" data-action="goto" data-page="calendar"><span class="list-icon">${ico('calendar')}</span><span class="grow"><h3>Kalendarz treningów</h3><p>Zajęcia, obecności i karnety</p></span>${ico('arrow')}</button></div>
  <section class="home-recent" aria-labelledby="home-recent-title">
   <div class="home-section-heading"><h2 id="home-recent-title">Ostatnie plany</h2><button class="home-all" type="button" data-action="goto" data-page="library">Biblioteka ${ico('arrow')}</button></div>
   ${plans.length?`<div class="home-recent-list">${plans.map(homeRecentRow).join('')}</div>`:`<p class="home-recent-empty">Nie ma jeszcze zapisanych planów. Wybierz rodzaj treningu i utwórz pierwszy plan.</p>`}
@@ -257,7 +261,7 @@ function numberField(label,path,value,min,max){return `<div class="field"><label
 function clientsView(){let arr=[...data.clients].sort((a,b)=>a.name.localeCompare(b.name,'pl'));return `<div class="title-row"><div><div class="eyebrow">TRENINGI INDYWIDUALNE</div><h1>Podopieczni</h1><div class="sub">Wyniki, notatki i historia każdej osoby</div></div></div>${btn('new-client',`${ico('plus')} Dodaj podopiecznego`,'full')}
 <div class="section-title">KARTOTEKI · ${arr.length}</div>${arr.length?arr.map(c=>`<div class="card compact"><button class="list-card" data-action="open-client" data-id="${esc(c.id)}"><span class="list-icon">${ico('user')}</span><span class="grow"><h3>${esc(c.name)}</h3><p>${c.progress?.length||0} wpisów postępów · ${data.logs.filter(l=>l.clientId===c.id).length} treningów</p></span>${ico('arrow')}</button></div>`).join(''):'<div class="card empty">'+ico('users')+'<strong>Nie ma jeszcze podopiecznych</strong><p>Dodaj osobę, by prowadzić jej notatki.</p></div>'}<p class="footnote">Dane podopiecznych pozostają tylko w pamięci tego urządzenia. Nie są wysyłane na GitHub ani do chmury.</p>`;}
 function clientView(){let c=findClient(clientId);if(!c)return `<div class="card empty">Nie znaleziono osoby.</div>`;let plans=data.plans.filter(p=>p.clientId===c.id).sort((a,b)=>b.date.localeCompare(a.date)), logs=data.logs.filter(l=>l.clientId===c.id).sort((a,b)=>b.timestamp-a.timestamp);return `${backButton('clients')}<div class="plan-top"><span class="chip">${ico('user')} PODOPIECZNY</span><h1>${esc(c.name)}</h1>${c.notes?`<p class="sub" style="white-space:pre-wrap">${esc(c.notes)}</p>`:''}<div class="row wrap">${btn('edit-client',`${ico('edit')} Edytuj dane`,'secondary','data-id="'+esc(c.id)+'"')}${btn('add-progress',`${ico('plus')} Dodaj postęp`,'','data-id="'+esc(c.id)+'"')}</div></div>
-<div class="section-title">POSTĘPY I NOTATKI · ${(c.progress||[]).length}</div>${(c.progress||[]).length?[...c.progress].sort((a,b)=>b.timestamp-a.timestamp).map(x=>`<div class="card"><div class="row between"><strong>${esc(x.exercise||'Notatka trenera')}</strong><button class="mini-ico" data-action="delete-progress" data-id="${esc(c.id)}" data-progress="${esc(x.id)}" aria-label="Usuń wpis">${ico('trash')}</button></div><div class="small muted">${new Date(x.timestamp).toLocaleDateString('pl-PL')}</div>${x.result?`<div class="tag" style="margin:8px 0">${esc(x.result)}</div>`:''}${x.note?`<p style="white-space:pre-wrap;margin:7px 0 0">${esc(x.note)}</p>`:''}</div>`).join(''):'<div class="card empty">Nie zapisano jeszcze postępów.</div>'}
+${billingView(c)}<div class="section-title">POSTĘPY I NOTATKI · ${(c.progress||[]).length}</div>${(c.progress||[]).length?[...c.progress].sort((a,b)=>b.timestamp-a.timestamp).map(x=>`<div class="card"><div class="row between"><strong>${esc(x.exercise||'Notatka trenera')}</strong><button class="mini-ico" data-action="delete-progress" data-id="${esc(c.id)}" data-progress="${esc(x.id)}" aria-label="Usuń wpis">${ico('trash')}</button></div><div class="small muted">${new Date(x.timestamp).toLocaleDateString('pl-PL')}</div>${x.result?`<div class="tag" style="margin:8px 0">${esc(x.result)}</div>`:''}${x.note?`<p style="white-space:pre-wrap;margin:7px 0 0">${esc(x.note)}</p>`:''}</div>`).join(''):'<div class="card empty">Nie zapisano jeszcze postępów.</div>'}
 <div class="section-title">PLANY TEJ OSOBY · ${plans.length}</div>${btn('new-plan',`${ico('plus')} ${newPlanLabel('personal',c.id,'Nowy plan dla tej osoby')}`,'secondary full','data-type="personal" data-client="'+esc(c.id)+'"')}${plans.map(planCard).join('')}
 <div class="section-title">WYKONANE TRENINGI · ${logs.length}</div>${logs.slice(0,10).map(l=>`<div class="card"><strong>${esc(l.name)}</strong><div class="sub">${new Date(l.timestamp).toLocaleDateString('pl-PL')}</div></div>`).join('')}${btn('delete-client',`${ico('trash')} Usuń kartotekę`,'minor full','data-id="'+esc(c.id)+'"')}`;}
 function historyView(){
@@ -296,8 +300,10 @@ function settingsView(){
  ${settingsTile('volume-tile','sound','Głośność sygnałów Tabaty',`
   <input type="range" id="cue-volume" min="0" max="${MAX_CUE_VOLUME}" step="5" value="${volume}" aria-label="Głośność sygnałów Tabaty" aria-valuetext="${volume}%" aria-describedby="cue-volume-help">
   <div class="cue-volume-scale" aria-hidden="true"><span>0%</span><span>100%</span><span>200%</span><span>300%</span><span>${MAX_CUE_VOLUME}%</span></div>
-  <p class="sub" id="cue-volume-help">Powyżej 200% sygnały dostają dodatkowe wzmocnienie. Głośność muzyki pozostaje bez zmian.</p>
+  <p class="sub" id="cue-volume-help">Nagrania są normalizowane, a wyższe ustawienia zwiększają ich głośność z ograniczeniem szczytów. Spotify ma osobną głośność.</p>
   ${btn('preview-cue-volume',`${ico('play')} Odsłuchaj`,'secondary full')}
+  ${btn('preview-transition',`${ico('play')} Test końca i startu`,'secondary full')}
+  <p class="sub">Włącz Spotify i ustaw głośność muzyki jak na zajęciach. Test odtworzy sygnał końca, następnie startu.</p>
  `,`<span class="pill" id="cue-volume-value">${volume}%</span>`)}
  ${settingsTile('sound-switches','settings','Dźwięki i wibracje',`
   ${cueToggle('sound','Dźwięki','Włącz lub wycisz wszystkie sygnały treningowe.')}
@@ -322,12 +328,48 @@ function settingsView(){
 }
 function durationPhases(p){let tab=p.tabata,phase=[];const n=Math.max(1,p.exercises.length),r=asNum(tab.rounds,2,1,20),work=asNum(tab.work,60,5,600),rest=asNum(tab.rest,40,0,600),between=asNum(tab.between,120,0,1800),prep=asNum(tab.prep,10,0,120);if(prep)phase.push({kind:'prep',label:'Przygotowanie',sec:prep,round:0,station:0});for(let round=1;round<=r;round++){for(let station=1;station<=n;station++){phase.push({kind:'work',label:p.type==='group'?'ĆWICZENIE':'PRACA',sec:work,round,station});if(station<n&&rest>0)phase.push({kind:'rest',label:'ZMIANA STANOWISKA',sec:rest,round,station});}if(round<r&&between>0)phase.push({kind:'between',label:'PRZERWA MIĘDZY OBWODAMI',sec:between,round,station:n});}return phase;}
 function timerView(){if(!timer)return '<div class="card empty">Timer jest niedostępny.</div>';let p=findPlan(timer.planId),ph=timer.phases[timer.idx],done=timer.idx>=timer.phases.length;if(!p){return '<div class="card empty">Nie znaleziono planu timera.</div>';}let n=p.exercises.length,sec=done?0:Math.max(0,Math.ceil(timer.remainingMs/1000));let ratio=done?0:Math.max(0,Math.min(100,timer.remainingMs/(ph.sec*1000)*100));return `<div class="row between" style="margin-bottom:11px"><button class="back" data-action="timer-exit">${ico('back')} Zakończ timer</button><span class="chip">${ico('offline')} OFFLINE</span></div><div class="timer-screen"><div class="timer-hero ${done?'done':ph?.kind!=='work'?'rest':''}"><div class="eyebrow">SPARROW / ${esc(p.name)}</div><div class="timer-phase" id="timer-phase">${done?'TRENING ZAKOŃCZONY':esc(ph.label)}</div><div class="timer-number" id="timer-count" role="timer" aria-live="off">${fmtTime(sec)}</div><div class="timer-meta" id="timer-meta">${done?'Wszystkie obwody zakończone':ph.kind==='prep'?'Zajmijcie stanowiska':ph.kind==='between'?`Obwód ${ph.round} zakończony`:`Obwód ${ph.round}/${p.tabata.rounds} · Zmiana ${ph.station}/${n}`}</div><div class="timer-progress"><div class="timer-fill" id="timer-fill" style="width:${ratio}%"></div></div><div class="sub">${done?'Świetna robota!':timer.running?'Odliczanie trwa': 'Pauza'}</div></div>
-${done?`${btn('timer-complete',`${ico('check')} Zapisz wykonany trening`,'full big')}<div style="height:12px"></div>${btn('timer-exit',`Wróć do planu`,'secondary full')}`:`<div class="timer-controls">${btn('timer-backphase',`${ico('back')} Wstecz`,'secondary')}${btn('timer-toggle',`${ico(timer.running?'pause':'play')} ${timer.running?'Pauza':'Wznów'}`,'')}${btn('timer-next',`Dalej ${ico('skip')}`,'secondary')}</div><div class="timer-info"><div><span>Obwód</span><strong>${ph.round||'—'} / ${p.tabata.rounds}</strong></div><div><span>Stanowisko</span><strong>${ph.station||'—'} / ${n}</strong></div></div><div class="card"><div class="row between"><strong>${ico('sound')} Sygnały</strong><span class="data-tag">${data.settings.sound?'włączone':'wyłączone'}</span></div><p class="sub" style="margin:8px 0 0">${p.type==='group'?'Każdy uczestnik przechodzi na kolejne stanowisko po sygnale. Numer oznacza aktualną zmianę, nie ćwiczenie konkretnej osoby.':`Aktualne ćwiczenie: ${esc(p.exercises[Math.max(0,(ph.station||1)-1)]?.name||'—')}`}</p></div>`}</div>`;}
+${done?`${btn('timer-complete',`${ico('check')} Zapisz wykonany trening`,'full big')}<div style="height:12px"></div>${btn('timer-exit',`Wróć do planu`,'secondary full')}`:`<div class="timer-controls">${btn('timer-backphase',`${ico('back')} Wstecz`,'secondary')}${btn('timer-toggle',`${ico(timer.running?'pause':'play')} ${timer.running?'Pauza':'Wznów'}`,'')}${btn('timer-next',`Dalej ${ico('skip')}`,'secondary')}</div>${timerExerciseList(p,ph)}<div class="timer-info"><div><span>Obwód</span><strong>${ph.round||'—'} / ${p.tabata.rounds}</strong></div><div><span>Stanowisko</span><strong>${ph.station||'—'} / ${n}</strong></div></div><div class="card"><div class="row between"><strong>${ico('sound')} Sygnały</strong><span class="data-tag" id="timer-audio-state">${data.settings.sound?'włączone':'wyłączone'}</span></div><p class="sub" id="timer-audio-warning" hidden>Android wstrzymał dźwięk. Wróć do SPARROW lub dotknij ekranu, aby wznowić.</p><p class="sub" style="margin:8px 0 0">${p.type==='group'?'Każdy uczestnik przechodzi na kolejne stanowisko po sygnale. Numer oznacza aktualną zmianę, nie ćwiczenie konkretnej osoby.':`Aktualne ćwiczenie: ${esc(p.exercises[Math.max(0,(ph.station||1)-1)]?.name||'—')}`}</p></div>`}</div>`;}
+function timerExerciseList(p,ph){
+ const n=p.exercises.length,active=ph.kind==='work'?ph.station:ph.kind==='rest'?Math.min(n,ph.station+1):1,completed=ph.kind==='between'?n:ph.kind==='rest'?ph.station:ph.kind==='work'?ph.station-1:0;
+ return '<div class="card timer-exercises"><div class="row between"><strong>'+ico('clipboard')+' Lista ćwiczeń</strong><span class="chip">'+(ph.kind==='work'?'OBWÓD '+ph.round:ph.kind==='between'?'ZMIANA OBWODU':'PRZYGOTOWANIE')+'</span></div><div class="timer-ex-scroll">'+p.exercises.map((ex,i)=>'<div class="timer-ex-row '+(i+1===active?'current':i+1<=completed?'finished':'')+'"><span class="timer-ex-index">'+(i+1<=completed&&i+1!==active?ico('check'):i+1)+'</span><strong>'+esc(ex.name||'Ćwiczenie '+(i+1))+'</strong>'+(i+1===active?'<span class="timer-ex-state">'+(ph.kind==='work'?'TRWA':'NASTĘPNE')+'</span>':'')+'</div>').join('')+'</div>'+(p.type==='group'?'<p class="sub">W obwodzie stacyjnym wyróżniona pozycja to kolejna zmiana; uczestnicy mogą zaczynać na różnych stanowiskach.</p>':'')+'</div>';
+}
+// Calendar and attendance are local, included in the existing backup.
+let calendarDay=today(),calendarMonth=calendarDay.slice(0,7),calendarEventId=null;
+const isoDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const dateFromISO=s=>new Date(s+'T12:00:00');
+const monthLast=s=>{const [y,m]=s.split('-').map(Number);return isoDate(new Date(y,m,0,12));};
+const findEvent=id=>data.events.find(e=>e.id===id);
+const paymentLabel=m=>({multisport:'MultiSport',pass:'Karnet',single:'Jednorazowe',unset:'Nie ustawiono'}[m]||'Nie ustawiono');
+function usedPass(id){return data.events.reduce((sum,e)=>sum+(e.attendance||[]).filter(a=>a.passId===id).length,0);}
+function availablePass(c,day){return (c.passes||[]).filter(p=>p.start<=day&&p.end>=day&&usedPass(p.id)<p.limit).sort((a,b)=>a.end.localeCompare(b.end))[0];}
+function billingView(c){
+ const method=c.billing||'unset',passes=[...(c.passes||[])].sort((a,b)=>b.start.localeCompare(a.start)),visits=data.events.flatMap(e=>(e.attendance||[]).filter(a=>a.clientId===c.id).map(a=>({event:e,record:a}))).sort((a,b)=>b.event.date.localeCompare(a.event.date));
+ return '<div class="section-title">ROZLICZENIA I OBECNOŚCI</div><div class="card"><div class="field"><label for="billing-method">Sposób rozliczenia</label><select id="billing-method">'+['unset','multisport','pass','single'].map(m=>'<option value="'+m+'" '+(m===method?'selected':'')+'>'+paymentLabel(m)+'</option>').join('')+'</select></div>'+btn('billing-save','Zapisz sposób rozliczenia','secondary full','data-id="'+esc(c.id)+'"')+'<div class="section-title">KARNETY / WPŁATY</div>'+btn('pass-new',ico('plus')+' Dodaj opłacony karnet','full','data-id="'+esc(c.id)+'"')+(passes.length?passes.map(p=>{const used=usedPass(p.id),remaining=Math.max(0,p.limit-used),status=today()>p.end?'Wygasł':today()<p.start?'Przyszły':remaining?'Aktywny':'Wykorzystany';return '<div class="pass-record"><div class="row between"><strong>'+esc(p.amount)+' zł · '+status+'</strong><span class="chip">'+remaining+'/'+p.limit+' pozostało</span></div><div class="sub">'+fmtDate(p.start)+' – '+fmtDate(p.end)+' · wpłata '+fmtDate(p.paidDate)+'</div><div class="pass-dots">'+Array.from({length:p.limit},(_,i)=>'<span class="'+(i<used?'used':'')+'">'+(i<used?'✓':i+1)+'</span>').join('')+'</div>'+(!used?btn('pass-remove','Usuń błędny wpis','secondary','data-id="'+esc(c.id)+'" data-pass="'+esc(p.id)+'"'):'')+'</div>';}).join(''):'<p class="sub">Brak zapisanych wpłat.</p>')+'<div class="section-title">HISTORIA OBECNOŚCI · '+visits.length+'</div>'+visits.map(v=>'<div class="row between pass-visit"><span>'+fmtDate(v.event.date)+' · '+esc(v.event.title)+'</span><span class="chip">'+paymentLabel(v.record.method)+'</span></div>').join('')+'</div>';
+}
+function calendarView(){
+ const [y,m]=calendarMonth.split('-').map(Number),first=new Date(y,m-1,1,12),offset=(first.getDay()+6)%7,days=new Date(y,m,0).getDate(),events=data.events.filter(e=>e.date===calendarDay).sort((a,b)=>a.time.localeCompare(b.time)),label=first.toLocaleDateString('pl-PL',{month:'long',year:'numeric'});
+ const monthPaid=data.clients.flatMap(c=>c.passes||[]).filter(p=>p.paidDate?.startsWith(calendarMonth)).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const current=findEvent(calendarEventId);
+ return '<div class="title-row"><div><div class="eyebrow">ORGANIZER TRENERA</div><h1>Kalendarz</h1><div class="sub">Zajęcia i obecności</div></div></div><div class="card"><div class="row between"><button class="mini-ico" data-action="cal-prev" aria-label="Poprzedni miesiąc">'+ico('back')+'</button><strong class="calendar-label">'+esc(label)+'</strong><button class="mini-ico" data-action="cal-next" aria-label="Następny miesiąc">'+ico('arrow')+'</button></div><div class="cal-grid">'+['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(d=>'<span class="cal-weekday">'+d+'</span>').join('')+Array.from({length:offset},()=>'<span></span>').join('')+Array.from({length:days},(_,i)=>{const d=calendarMonth+'-'+String(i+1).padStart(2,'0'),count=data.events.filter(e=>e.date===d).length;return '<button class="cal-day '+(d===calendarDay?'selected ':'')+(d===today()?'is-today':'')+'" data-action="cal-day" data-id="'+d+'">'+(i+1)+(count?'<i></i>':'')+'</button>';}).join('')+'</div>'+btn('cal-today','Dzisiaj','secondary full')+'</div><div class="section-title">'+fmtDate(calendarDay)+'</div>'+btn('event-new',ico('plus')+' Zaplanuj trening','full')+(events.length?events.map(e=>'<div class="card"><div class="row between"><div><strong>'+esc(e.time)+' · '+esc(e.title)+'</strong><div class="sub">'+(e.type==='personal'?'Indywidualny':'Grupowy')+' · '+(e.attendance||[]).length+' obecnych</div></div><button class="mini-ico" data-action="event-edit" data-id="'+esc(e.id)+'" aria-label="Edytuj">'+ico('edit')+'</button></div><div class="row wrap">'+btn('event-attendance','Obecności','secondary','data-id="'+esc(e.id)+'"')+(findPlan(e.planId)?btn('open-plan','Otwórz plan','secondary','data-id="'+esc(e.planId)+'"'):'')+(findPlan(e.planId)?.tabata?.enabled?btn('start-timer',ico('play')+' Tabata','','data-id="'+esc(e.planId)+'"'):'')+'</div></div>').join(''):'<div class="card empty">Brak treningów w tym dniu.</div>')+(current&&current.date===calendarDay?attendanceView(current):'')+'<div class="card"><span class="sub">Wpłaty za karnety w tym miesiącu</span><h2>'+monthPaid.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł</h2></div>';
+}
+function attendanceView(e){
+ const records=e.attendance||[],clients=[...data.clients].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+ return '<div class="card"><div class="row between"><h3>Obecności · '+esc(e.title)+'</h3><button class="mini-ico" data-action="event-attendance-close" aria-label="Zamknij">'+ico('close')+'</button></div><p class="sub">Zaznaczenie obecności wykorzystuje jedno wejście z ważnego karnetu. Ponowne naciśnięcie cofa wpis.</p>'+(clients.length?clients.map(c=>{const a=records.find(x=>x.clientId===c.id),pass=availablePass(c,e.date),method=c.billing||'unset',status=a?paymentLabel(a.method):method==='pass'?(pass?'Pozostało '+(pass.limit-usedPass(pass.id))+'/'+pass.limit:'Brak ważnego karnetu'):paymentLabel(method);return '<button class="attendance-row '+(a?'checked':'')+'" data-action="attendance-toggle" data-id="'+esc(e.id)+'" data-client="'+esc(c.id)+'"><span class="attendance-check">'+(a?'✓':'＋')+'</span><span><strong>'+esc(c.name)+'</strong><small>'+esc(status)+'</small></span></button>';}).join(''):'<p class="sub">Dodaj uczestników w zakładce Osoby.</p>')+'</div>';
+}
+function openLocalModal(m){rememberRoute();modal=m;pushRoute();render();}
+function localModal(title,body){return '<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true"><div class="row between"><h2>'+esc(title)+'</h2><button class="mini-ico" data-action="close-modal" aria-label="Zamknij">'+ico('close')+'</button></div>'+body+'</div></div>';}
+function calendarModal(){
+ const e=findEvent(modal.eventId),day=e?.date||calendarDay,planOptions='<option value="">Bez planu</option>'+data.plans.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===e?.planId?'selected':'')+'>'+esc(p.name||'Plan bez nazwy')+'</option>').join('');
+ return localModal(e?'Edytuj trening':'Zaplanuj trening',input('Nazwa zajęć','event-title',e?.title||'Trening grupowy')+input('Data','event-date',day,'date')+input('Godzina','event-time',e?.time||'17:30','time')+'<div class="field"><label>Rodzaj treningu</label><select id="event-type"><option value="group">Grupowy</option><option value="personal" '+(e?.type==='personal'?'selected':'')+'>Indywidualny</option></select></div><div class="field"><label>Przypisany plan</label><select id="event-plan">'+planOptions+'</select></div>'+(!e?input('Powtarzaj co tydzień (liczba tygodni)','event-weeks',1,'number','min="1" max="12"'):'')+btn('event-save','Zapisz trening','full')+(e?btn('event-delete','Usuń trening','secondary full','data-id="'+esc(e.id)+'"'):''));
+}
+function passModal(c){return localModal('Nowy opłacony karnet',input('Kwota (zł)','pass-amount',100,'number','min="0" step="0.01"')+input('Liczba wejść','pass-limit',4,'number','min="1" max="30"')+input('Data wpłaty','pass-paid',today(),'date')+input('Ważny od','pass-start',today(),'date')+input('Ważny do (włącznie)','pass-end',monthLast(today()),'date')+'<p class="sub">Domyślnie do końca miesiąca kalendarzowego. Możesz zmienić daty.</p>'+btn('pass-save','Zapisz wpłatę i karnet','full','data-id="'+esc(c.id)+'"'));}
 function renderModal(){if(!modal)return '';let c=modal.clientId?findClient(modal.clientId):null;
-if(modal.kind==='client'){return `<div class="modal-wrap" id="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Podopieczny"><div class="row between"><h2>${c?'Edytuj kartotekę':'Nowy podopieczny'}</h2><button class="mini-ico" data-action="close-modal" aria-label="Zamknij">${ico('close')}</button></div>${input('Imię lub nazwa podopiecznego','client-name',c?.name||'','text','maxlength="100" placeholder="np. Jan Kowalski"') }<div class="field"><label>Notatki ogólne (opcjonalne)</label><textarea id="client-notes" rows="3" placeholder="Cel treningowy, wskazówki">${esc(c?.notes||'')}</textarea></div>${btn('save-client',`${ico('check')} Zapisz`,'full big')}</div></div>`;}
+if(modal.kind==='event')return calendarModal();
+ if(modal.kind==='pass'&&c)return passModal(c);
+ if(modal.kind==='client'){return `<div class="modal-wrap" id="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Podopieczny"><div class="row between"><h2>${c?'Edytuj kartotekę':'Nowy podopieczny'}</h2><button class="mini-ico" data-action="close-modal" aria-label="Zamknij">${ico('close')}</button></div>${input('Imię lub nazwa podopiecznego','client-name',c?.name||'','text','maxlength="100" placeholder="np. Jan Kowalski"') }<div class="field"><label>Notatki ogólne (opcjonalne)</label><textarea id="client-notes" rows="3" placeholder="Cel treningowy, wskazówki">${esc(c?.notes||'')}</textarea></div>${btn('save-client',`${ico('check')} Zapisz`,'full big')}</div></div>`;}
 if(modal.kind==='progress'){return `<div class="modal-wrap" id="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Dodaj postęp"><div class="row between"><h2>Zapisz postęp</h2><button class="mini-ico" data-action="close-modal">${ico('close')}</button></div><p class="sub">${esc(c?.name)}</p>${input('Ćwiczenie / umiejętność','progress-exercise','','text','placeholder="np. Podciąganie, front lever"')} ${input('Wynik (opcjonalnie)','progress-result','','text','placeholder="np. 8 powtórzeń, 15 s, 30 kg"')}<div class="field"><label>Notatka trenera</label><textarea id="progress-note" rows="3" placeholder="Co się poprawiło? Co ćwiczyć dalej?"></textarea></div>${btn('save-progress',`${ico('check')} Dodaj wpis`,'full big')}</div></div>`;}
 return '';}
-function render(){let views={home:homeView,group:()=>listView('group'),personal:()=>listView('personal'),library:libraryView,plan:planView,edit:editorView,clients:clientsView,client:clientView,history:historyView,'history-detail':historyDetailView,settings:settingsView,timer:timerView};$('#app').innerHTML=shell((views[page]||homeView)())+renderModal();updateOnline();}
+function render(){let views={home:homeView,group:()=>listView('group'),personal:()=>listView('personal'),library:libraryView,plan:planView,edit:editorView,clients:clientsView,client:clientView,calendar:calendarView,history:historyView,'history-detail':historyDetailView,settings:settingsView,timer:timerView};$('#app').innerHTML=shell((views[page]||homeView)())+renderModal();updateOnline();const list=$('.timer-ex-scroll'),active=list?.querySelector('.current');if(list&&active)list.scrollTop=Math.max(0,active.offsetTop-list.offsetTop-list.clientHeight/2+active.clientHeight/2);}
 function setField(root,path,v){let [a,b]=path.split('.');if(b){root[a]||={};root[a][b]=v;}else root[a]=v;}
 function updateDraft(target){if(!draft||savingPlan)return;if(target.id==='p-client-new'){draft.inlineClientName=target.value;persistDraftChange();return;}let path=target.dataset.draft;if(path){let v=target.type==='checkbox'?target.checked:target.value;if(target.type==='number')v=asNum(v,0,0,1800);if(path==='clientId'&&v==='__new__')v='';setField(draft,path,v);}if(target.dataset.ex){let ex=draft.exercises.find(e=>e.id===target.dataset.ex);if(ex)ex[target.dataset.exKey]=target.value;}persistDraftChange();}
 let savingSnapshot=false;
@@ -366,10 +408,7 @@ function downloadText(text,filename){let blob=new Blob([text],{type:'application
 let cueMasterGain=null,cueMakeupGain=null;
 function cueGainStages(volume){
  const linear=cueVolumeValue(volume)/100;
- if(linear<=2)return [linear,1];
- // Apply most of the extra boost after compression so it is not compressed away.
- const before=2+(linear-2)*.30;
- return [before,linear/before];
+ return [linear===0?0:Math.min(3,linear*1.35),linear<=1?1:1+(linear-1)*.65];
 }
 function cueOutput(ctx){
  if(cueMasterGain)return cueMasterGain;
@@ -381,9 +420,9 @@ function cueOutput(ctx){
   curve[i]=a<=.9?x:Math.sign(x)*(.9+.08*(1-Math.exp(-(a-.9)/.08)));
  }
  [master.gain.value,makeup.gain.value]=cueGainStages(data.settings.cueVolume);
- compressor.threshold.value=-5;compressor.knee.value=8;compressor.ratio.value=4;
+ compressor.threshold.value=-15;compressor.knee.value=6;compressor.ratio.value=3;
  compressor.attack.value=.003;compressor.release.value=.10;
- guardInput.gain.value=.25;
+ guardInput.gain.value=.48;
  guard.curve=curve;
  master.connect(compressor);compressor.connect(makeup);makeup.connect(guardInput);guardInput.connect(guard);guard.connect(ctx.destination);
  cueMasterGain=master;cueMakeupGain=makeup;
@@ -403,9 +442,10 @@ function setCueVolume(input){
  if(value)value.textContent=volume+'%';
  applyCueVolume();
 }
-let volumePreviewId=0,volumePreviewSource=null;
+let volumePreviewId=0,volumePreviewSource=null;const transitionPreviewSources=new Set();
 function stopVolumePreview(){
  volumePreviewId++;
+ for(const source of transitionPreviewSources){try{source.stop();}catch(e){}}transitionPreviewSources.clear();
  const source=volumePreviewSource;
  volumePreviewSource=null;
  if(source){try{source.stop();}catch(e){}}
@@ -442,10 +482,22 @@ async function previewCueVolume(){
  }catch(e){if(id===volumePreviewId)notify('Nie udało się odtworzyć próbki dźwięku.');}
 }
 
+async function previewTransition(){
+ stopVolumePreview();if(!data.settings.sound||!cueVolumeValue(data.settings.cueVolume)){notify('Włącz dźwięk i ustaw głośność powyżej 0%.');return;}
+ const ctx=ensureAudioContext(),id=volumePreviewId;if(!ctx){notify('Brak obsługi dźwięku.');return;}
+ try{
+  await ctx.resume();
+  const [end,go]=await Promise.all([data.settings.cueEnd?loadEndWorkAudio().catch(()=>fallbackCue(ctx,'end')):null,data.settings.cueGo?loadGoSound().catch(()=>fallbackCue(ctx,'work')):null]);
+  if(id!==volumePreviewId||page!=='settings'||!data.settings.sound)return;
+  if(!end&&!go){notify('Włącz sygnał końca lub startu.');return;}
+  let time=ctx.currentTime+.03;
+  for(const buffer of [end,go])if(buffer){const source=ctx.createBufferSource();source.buffer=buffer;source.connect(cueOutput(ctx));transitionPreviewSources.add(source);source.onended=()=>transitionPreviewSources.delete(source);source.start(time);time+=buffer.duration+.12;}
+ }catch(e){notify('Nie udało się odtworzyć testu dźwięku.');}
+}
 function ensureAudioContext(){
  const Audio=window.AudioContext||window.webkitAudioContext;
  if(!Audio)return null;
- audioCtx ||= new Audio();
+ if(!audioCtx){audioCtx=new Audio();audioCtx.addEventListener('statechange',()=>{if(audioCtx.state!=='running'){cancelTimeline();}else if(timer?.running){scheduleTimeline();}});}
  return audioCtx;
 }
 
@@ -464,7 +516,7 @@ function loadPrepVoice(){
   const text=atob(base64.trim()),bytes=new Uint8Array(text.length);
   for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);
   return ctx.decodeAudioData(bytes.buffer);
- }).then(buffer=>{prepVoiceBuffer=buffer;return buffer;}).catch(err=>{prepVoiceLoading=null;throw err;});
+ }).then(buffer=>{prepVoiceBuffer=normalizeCue(buffer);return prepVoiceBuffer;}).catch(err=>{prepVoiceLoading=null;throw err;});
  return prepVoiceLoading;
 }
 function stopPrepVoice(){
@@ -515,7 +567,7 @@ function loadEndWorkAudio(){
   const raw=atob(base64.trim()),bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
   return ctx.decodeAudioData(bytes.buffer);
- }).then(buffer=>{endWorkBuffer=buffer;return buffer;}).catch(e=>{endWorkLoading=null;throw e;});
+ }).then(buffer=>{endWorkBuffer=normalizeCue(buffer);return endWorkBuffer;}).catch(e=>{endWorkLoading=null;throw e;});
  return endWorkLoading;
 }
 function stopEndWorkAudio(){
@@ -561,7 +613,7 @@ function loadGoSound(){
   const raw=atob(encoded.trim()),bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
   return ctx.decodeAudioData(bytes.buffer);
- }).then(buffer=>{goSoundBuffer=buffer;return buffer;}).catch(e=>{goSoundLoading=null;throw e;});
+ }).then(buffer=>{goSoundBuffer=normalizeCue(buffer);return goSoundBuffer;}).catch(e=>{goSoundLoading=null;throw e;});
  return goSoundLoading;
 }
 function playGoSound(delay=0){
@@ -670,7 +722,7 @@ function loadFinishSound(){
   const raw=atob(encoded.trim()),bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
   return ctx.decodeAudioData(bytes.buffer);
- }).then(buf=>{finishSoundBuffer=buf;return buf;}).catch(e=>{finishSoundLoading=null;throw e;});
+ }).then(buf=>{finishSoundBuffer=normalizeCue(buf);return finishSoundBuffer;}).catch(e=>{finishSoundLoading=null;throw e;});
  return finishSoundLoading;
 }
 function playFinishSound(delay=0){
@@ -697,44 +749,93 @@ function vibrateTimer(kind){
  if(!data.settings.vibration||!('vibrate' in navigator))return;
  try{navigator.vibrate(kind==='done'?[110,110,110]:kind==='end'?[160]:[70]);}catch(e){}
 }
+// Schedule critical transitions on the audio clock rather than on background JS timers.
+const timelineSources=new Set();let timelineOwner=null;
+function normalizeCue(buffer){
+ let peak=0,sum=0,count=0;
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){const a=buffer.getChannelData(ch);for(let i=0;i<a.length;i++){const v=Math.abs(a[i]);peak=Math.max(peak,v);if(v>.015){sum+=v*v;count++;}}}
+ const gain=Math.min(8,.96/Math.max(.001,peak),.32/Math.max(.001,Math.sqrt(sum/Math.max(1,count))));
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){const a=buffer.getChannelData(ch);for(let i=0;i<a.length;i++)a[i]*=gain;}
+ return buffer;
+}
+function fallbackCue(ctx,kind){
+ const sec=kind==='end'?3.65:kind==='done'?.8:.42,rate=ctx.sampleRate,b=ctx.createBuffer(1,Math.ceil(sec*rate),rate),a=b.getChannelData(0);
+ const notes=kind==='end'?[[0,.15,950],[1,.15,950],[2,.15,950],[3,.6,630]]:kind==='done'?[[0,.23,750],[.28,.45,1100]]:[[0,.38,1450]];
+ for(const [offset,len,f] of notes){for(let i=0;i<len*rate;i++){const t=i/rate,index=Math.floor(offset*rate)+i;if(index>=a.length)break;const env=Math.min(1,t/.008,(len-t)/.035);a[index]=.82*Math.max(0,env)*(.8*Math.sin(2*Math.PI*f*t)+.2*Math.sin(4*Math.PI*f*t));}}
+ return b;
+}
+function cancelTimeline(){for(const src of timelineSources){try{src.stop();}catch(e){}}timelineSources.clear();timelineOwner=null;}
+function timelineActive(){return timelineOwner===timer&&!!timer&&audioCtx?.state==='running';}
+function scheduleTimeline(){
+ const ctx=audioCtx;if(!timer?.running||!data.settings.sound||!cueVolumeValue(data.settings.cueVolume)||ctx?.state!=='running'||timelineActive())return;
+ cancelTimeline();timelineOwner=timer;
+ const now=Date.now(),audioNow=ctx.currentTime;
+ function enqueue(buffer,when){
+  if(!buffer||when+buffer.duration*1000<=now+35)return;
+  const offset=Math.max(0,(now-when)/1000),source=ctx.createBufferSource();
+  source.buffer=buffer;source.connect(cueOutput(ctx));timelineSources.add(source);
+  source.onended=()=>timelineSources.delete(source);
+  source.start(audioNow+Math.max(.015,(when-now)/1000),offset);
+ }
+ const end=data.settings.cueEnd?(endWorkBuffer||fallbackCue(ctx,'end')):null;
+ const go=data.settings.cueGo?(goSoundBuffer||fallbackCue(ctx,'work')):null;
+ const finish=data.settings.cueFinish?(finishSoundBuffer||fallbackCue(ctx,'done')):null;
+ let deadline=timer.deadline;
+ for(let i=timer.idx;i<timer.phases.length;i++){
+  const phase=timer.phases[i],next=timer.phases[i+1],countdown=['work','rest'].includes(phase.kind)&&end;
+  if(countdown)enqueue(end,deadline-3000);
+  const gap=countdown?820:0;
+  if(next?.kind==='work')enqueue(go,deadline+gap);
+  if(!next)enqueue(finish,deadline+gap);
+  if(next)deadline+=next.sec*1000;
+ }
+}
+function recoverTimerAudio(){
+ if(!timer?.running||!data.settings.sound)return;
+ const ctx=ensureAudioContext();if(!ctx)return;
+ if(ctx.state==='running')scheduleTimeline();else ctx.resume().then(()=>{if(timer?.running)scheduleTimeline();}).catch(()=>{});
+}
 function timerBeep(kind='work',delay=0){
  if((kind==='work'||kind==='done')&&delay===0)vibrateTimer(kind);
  if(!data.settings.sound)return;
- if(kind==='work')playGoSound(delay);
- if(kind==='done')playFinishSound(delay);
+ if(kind==='work'&&data.settings.cueGo&&!playGoSound(delay))playFallbackNow('work',delay);
+ if(kind==='done'&&data.settings.cueFinish&&!playFinishSound(delay))playFallbackNow('done',delay);
 }
+function playFallbackNow(kind,delay=0){const ctx=ensureAudioContext();if(!ctx||ctx.state!=='running'||!cueVolumeValue(data.settings.cueVolume))return;const src=ctx.createBufferSource();src.buffer=fallbackCue(ctx,kind);src.connect(cueOutput(ctx));const set=kind==='done'?finishSoundSources:goSoundSources;set.add(src);src.onended=()=>set.delete(src);src.start(ctx.currentTime+.015+delay);}
 async function requestWake(){if(!('wakeLock' in navigator)||wakeLock||document.hidden)return;try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null);}catch(e){/* Android/browser may deny */}}
 async function releaseWake(){try{await wakeLock?.release();}catch(e){}wakeLock=null;}
-function startTimer(p){if(!p.exercises.length||!p.tabata?.enabled){notify('Włącz Tabatę i dodaj ćwiczenia.');return;}timer={planId:p.id,phases:durationPhases(p),idx:0,running:true,remainingMs:0,deadline:0,lastBeepSecond:0,countdownClipPlayed:false,prepVoiceStarted:false};timer.remainingMs=timer.phases[0].sec*1000;timer.deadline=Date.now()+timer.remainingMs;rememberRoute();page='timer';pushRoute();render();ensureAudioContext()?.resume().catch(()=>{});if(timer.phases[0].kind==='prep')cuePreparation(timer.remainingMs,timer.phases[0].sec);else timerBeep(timer.phases[0].kind);if(data.settings.sound){if(data.settings.cuePrep||data.settings.cueBetween)loadPrepVoice().catch(()=>{});if(data.settings.cueEnd)loadEndWorkAudio().catch(()=>{});if(data.settings.cueGo)loadGoSound().catch(()=>{});if(data.settings.cueFinish)loadFinishSound().catch(()=>{});if(data.settings.cueTicks)loadStationTicks().catch(()=>{});}requestWake();clearInterval(ticker);ticker=setInterval(tick,100);}
+function startTimer(p){if(!p||!p.exercises.length||!p.tabata?.enabled){notify('Włącz Tabatę i dodaj ćwiczenia.');return;}timer={planId:p.id,phases:durationPhases(p),idx:0,running:true,remainingMs:0,deadline:0,lastBeepSecond:0,countdownClipPlayed:false,prepVoiceStarted:false};timer.remainingMs=timer.phases[0].sec*1000;timer.deadline=Date.now()+timer.remainingMs;rememberRoute();planId=p.id;page='timer';pushRoute();render();recoverTimerAudio();if(timer.phases[0].kind==='prep')cuePreparation(timer.remainingMs,timer.phases[0].sec);else timerBeep(timer.phases[0].kind);if(data.settings.sound){if(data.settings.cuePrep||data.settings.cueBetween)loadPrepVoice().catch(()=>{});if(data.settings.cueEnd)loadEndWorkAudio().catch(()=>{});if(data.settings.cueGo)loadGoSound().catch(()=>{});if(data.settings.cueFinish)loadFinishSound().catch(()=>{});if(data.settings.cueTicks)loadStationTicks().catch(()=>{});}requestWake();clearInterval(ticker);ticker=setInterval(tick,100);}
 function tick(){
  if(!timer||!timer.running)return;
  const now=Date.now();let guard=0;
+ if(audioCtx?.state==='running'&&!timelineActive())scheduleTimeline();
  while(timer&&timer.idx<timer.phases.length&&now>=timer.deadline&&guard++<3000){
   const prev=timer.phases[timer.idx];
   if(prev.kind==='prep'||prev.kind==='between')stopPrepVoice();
   if(prev.kind==='rest'||prev.kind==='between')stopStationTicks();
-  const endPlayed=timer.countdownClipPlayed;
+  const owned=timelineActive(),endPlayed=owned?data.settings.cueEnd:timer.countdownClipPlayed;
   timer.idx++;
   if(timer.idx>=timer.phases.length){
    timer.running=false;timer.remainingMs=0;clearInterval(ticker);releaseWake();
    if(prev.kind==='work'||prev.kind==='rest')vibrateTimer('end');
-   timerBeep('done',endPlayed?.82:0);
+   if(!owned)timerBeep('done',endPlayed?.82:0);else vibrateTimer('done');
    render();return;
   }
   const next=timer.phases[timer.idx];
   timer.deadline+=next.sec*1000;
   timer.lastBeepSecond=0;timer.prepVoiceStarted=false;
+  if(now>=timer.deadline){timer.countdownClipPlayed=false;continue;}
   if(prev.kind==='work'||prev.kind==='rest'){
    vibrateTimer('end');
    const delay=endPlayed?.82:0;
    if(next.kind==='rest'||(next.kind==='between'&&next.sec>10))cueStationTicks(delay,next.sec*1000);
    else if(next.kind==='between'){if(playPrepVoice(next.sec*1000,true))timer.prepVoiceStarted=true;}
    else if(next.kind==='prep')cuePreparation(next.sec*1000,next.sec);
-   else timerBeep(next.kind,delay);
+   else if(!owned)timerBeep(next.kind,delay);else if(next.kind==='work')vibrateTimer('work');
   }else if(next.kind==='rest'||(next.kind==='between'&&next.sec>10))cueStationTicks(0,next.sec*1000);
   else if(next.kind==='prep')cuePreparation(next.sec*1000,next.sec);
   else if(next.kind==='between'){if(playPrepVoice(next.sec*1000,true))timer.prepVoiceStarted=true;}
-  else timerBeep(next.kind);
+  else if(!owned)timerBeep(next.kind);else if(next.kind==='work')vibrateTimer('work');
   timer.countdownClipPlayed=false;render();
  }
  if(!timer||timer.idx>=timer.phases.length)return;
@@ -746,8 +847,10 @@ function tick(){
  if(ph.kind==='rest'&&timer.remainingMs<=3000)stopStationTicks();
  if((ph.kind==='work'||ph.kind==='rest')&&remaining<=3&&remaining>=1&&remaining!==timer.lastBeepSecond){
   timer.lastBeepSecond=remaining;
-  if(!timer.countdownClipPlayed&&data.settings.sound&&data.settings.cueEnd&&playEndWorkAudio(timer.remainingMs))timer.countdownClipPlayed=true;
+  if(!timelineActive()&&!timer.countdownClipPlayed&&data.settings.sound&&data.settings.cueEnd&&playEndWorkAudio(timer.remainingMs))timer.countdownClipPlayed=true;
  }
+ const status=$('#timer-audio-state'),warning=$('#timer-audio-warning'),blocked=data.settings.sound&&audioCtx?.state!=='running';
+ if(status)status.textContent=!data.settings.sound?'wyłączone':blocked?'wstrzymane':'aktywne';if(warning)warning.hidden=!blocked;
  const n=$('#timer-count'),bar=$('#timer-fill');
  if(n)n.textContent=fmtTime(timer.remainingMs/1000);
  if(bar&&ph)bar.style.width=`${Math.max(0,Math.min(100,timer.remainingMs/(ph.sec*1000)*100))}%`;
@@ -758,12 +861,12 @@ function timerToggle(){
   timer.remainingMs=Math.max(0,timer.deadline-Date.now());timer.running=false;
   stopAllSparrowSounds();timer.prepVoiceStarted=false;timer.countdownClipPlayed=false;releaseWake();
  }else{
-  timer.running=true;timer.deadline=Date.now()+timer.remainingMs;
+  timer.running=true;timer.deadline=Date.now()+timer.remainingMs;clearInterval(ticker);ticker=setInterval(tick,100);recoverTimerAudio();
   const phase=timer.phases[timer.idx];
   if(phase.kind==='prep'&&timer.remainingMs<=10000&&playPrepVoice(timer.remainingMs))timer.prepVoiceStarted=true;
   if(phase.kind==='between'&&timer.remainingMs<=10000&&playPrepVoice(timer.remainingMs,true))timer.prepVoiceStarted=true;
   if((phase.kind==='rest'&&timer.remainingMs>3000)||(phase.kind==='between'&&timer.remainingMs>10000))cueStationTicks(0,timer.remainingMs);
-  if(['work','rest'].includes(phase.kind)&&timer.remainingMs<=3000&&playEndWorkAudio(timer.remainingMs)){
+  if(!timelineActive()&&['work','rest'].includes(phase.kind)&&timer.remainingMs<=3000&&playEndWorkAudio(timer.remainingMs)){
    timer.countdownClipPlayed=true;timer.lastBeepSecond=Math.ceil(timer.remainingMs/1000);
   }
   requestWake();
@@ -778,7 +881,8 @@ function timerMove(dir){
   timer.running=false;timer.remainingMs=0;clearInterval(ticker);releaseWake();timerBeep('done');render();return;
  }
  const ph=timer.phases[timer.idx];
- timer.remainingMs=ph.sec*1000;timer.deadline=Date.now()+timer.remainingMs;
+ timer.remainingMs=ph.sec*1000;timer.deadline=Date.now()+timer.remainingMs;recoverTimerAudio();
+ if(timer.running){clearInterval(ticker);ticker=setInterval(tick,100);}
  if(ph.kind==='prep')cuePreparation(timer.remainingMs,ph.sec);
  else if(ph.kind==='rest'||(ph.kind==='between'&&timer.remainingMs>10000))cueStationTicks(0,timer.remainingMs);
  else if(ph.kind==='between'){if(playPrepVoice(timer.remainingMs,true))timer.prepVoiceStarted=true;}
@@ -824,12 +928,47 @@ document.addEventListener('change',async e=>{
   await save();
  }
 }
- if(t.id==='import-file'&&t.files[0]){try{let contents=await t.files[0].text(),candidate=JSON.parse(contents);if(!candidate||!Array.isArray(candidate.plans)||!Array.isArray(candidate.clients)||!Array.isArray(candidate.logs)||candidate.version!==1)throw Error('Nieobsługiwany plik kopii.');if(!confirm('Przywrócenie kopii ZASTĄPI wszystkie obecne plany i kartoteki. Czy kontynuować?'))return;data={version:1,plans:candidate.plans,clients:candidate.clients,logs:candidate.logs,settings:normalizeSoundSettings(candidate.settings)};stopVolumePreview();applyCueVolume();await save();page='home';draft=null;newDraftKey=null;modal=null;replaceRoute();render();notify('Kopia przywrócona.');}catch(err){alert('Nie udało się odczytać kopii: '+err.message);}finally{t.value='';}}
+ if(t.id==='import-file'&&t.files[0]){try{let contents=await t.files[0].text(),candidate=JSON.parse(contents);if(!candidate||!Array.isArray(candidate.plans)||!Array.isArray(candidate.clients)||!Array.isArray(candidate.logs)||candidate.version!==1)throw Error('Nieobsługiwany plik kopii.');if(!confirm('Przywrócenie kopii ZASTĄPI wszystkie obecne plany i kartoteki. Czy kontynuować?'))return;data={version:1,plans:candidate.plans,clients:candidate.clients,logs:candidate.logs,events:Array.isArray(candidate.events)?candidate.events:[],settings:normalizeSoundSettings(candidate.settings)};stopVolumePreview();applyCueVolume();await save();page='home';draft=null;newDraftKey=null;modal=null;replaceRoute();render();notify('Kopia przywrócona.');}catch(err){alert('Nie udało się odczytać kopii: '+err.message);}finally{t.value='';}}
 });
 document.addEventListener('click',async e=>{let button=e.target.closest('[data-action]');if(!button)return;let a=button.dataset.action,id=button.dataset.id;if(savingPlan)return;try{
  switch(a){
   case 'goto':goto(button.dataset.page,id);break;
+   case 'cal-prev':case 'cal-next':{const [y,m]=calendarMonth.split('-').map(Number),d=new Date(y,m-1+(a==='cal-prev'?-1:1),1,12);calendarMonth=isoDate(d).slice(0,7);calendarDay=calendarMonth+'-01';calendarEventId=null;render();break;}
+   case 'cal-today':calendarDay=today();calendarMonth=calendarDay.slice(0,7);calendarEventId=null;render();break;
+   case 'cal-day':calendarDay=id;calendarEventId=null;render();break;
+   case 'event-new':openLocalModal({kind:'event'});break;
+   case 'event-edit':openLocalModal({kind:'event',eventId:id});break;
+   case 'event-save':{
+    const title=$('#event-title').value.trim(),date=$('#event-date').value,time=$('#event-time').value,type=$('#event-type').value,planId=$('#event-plan').value,e=findEvent(modal?.eventId),weeks=asNum($('#event-weeks')?.value||1,1,1,12);
+    if(!title||!date||!time){notify('Uzupełnij nazwę, datę i godzinę.');break;}
+    if(e?.attendance?.length&&date!==e.date){notify('Nie zmieniaj daty po zapisaniu obecności. Najpierw cofnij obecności.');break;}
+    const snapshot=structuredClone(data.events);
+    if(e)Object.assign(e,{title,date,time,type,planId});else for(let i=0;i<weeks;i++){const d=dateFromISO(date);d.setDate(d.getDate()+i*7);data.events.push({id:uid(),title,date:isoDate(d),time,type,planId,attendance:[]});}
+    if(!await save()){data.events=snapshot;break;}calendarDay=date;calendarMonth=date.slice(0,7);calendarEventId=null;backTo('calendar');notify('Trening zapisany.');break;
+   }
+   case 'event-delete':{const e=findEvent(id);if(!e||!confirm('Usunąć trening? Zapisane obecności zostaną cofnięte, a wejścia karnetowe przywrócone.'))break;const old=data.events;data.events=data.events.filter(x=>x.id!==id);if(!await save()){data.events=old;break;}calendarEventId=null;backTo('calendar');break;}
+   case 'event-attendance':calendarEventId=id;render();break;
+   case 'event-attendance-close':calendarEventId=null;render();break;
+   case 'attendance-toggle':{
+    const e=findEvent(id),c=findClient(button.dataset.client);if(!e||!c)break;
+    if(e.date>today()){notify('Obecność można zarejestrować w dniu treningu lub później.');break;}
+    const old=[...(e.attendance||[])];e.attendance||=[];const previous=e.attendance.find(x=>x.clientId===c.id);
+    if(previous){if(!confirm('Cofnąć obecność i ewentualne wejście z karnetu?'))break;e.attendance=e.attendance.filter(x=>x.clientId!==c.id);}
+    else{const method=c.billing||'unset',pass=method==='pass'?availablePass(c,e.date):null;if(method==='unset'){notify('Ustaw sposób rozliczenia w kartotece uczestnika.');break;}if(method==='pass'&&!pass){notify('Brak ważnego karnetu z wolnym wejściem.');break;}e.attendance.push({clientId:c.id,method,passId:pass?.id||null,timestamp:Date.now()});}
+    if(!await save())e.attendance=old;render();break;
+   }
+   case 'billing-save':{const c=findClient(id);if(!c)break;const old=c.billing;c.billing=$('#billing-method').value;if(!await save()){c.billing=old;render();break;}render();notify('Sposób rozliczenia zapisany.');break;}
+   case 'pass-new':openLocalModal({kind:'pass',clientId:id});break;
+   case 'pass-save':{
+    const c=findClient(id);if(!c)break;const raw=$('#pass-amount').value,amount=Number(raw),limit=Number($('#pass-limit').value),start=$('#pass-start').value,end=$('#pass-end').value,paidDate=$('#pass-paid').value;
+    if(!raw||!Number.isFinite(amount)||amount<0||!Number.isInteger(limit)||limit<1||limit>30||!start||!end||!paidDate||end<start||paidDate>today()){notify('Sprawdź kwotę, liczbę wejść i daty.');break;}
+    const old=structuredClone(c);c.passes||=[];c.passes.push({id:uid(),amount:Math.round(amount*100)/100,limit,start,end,paidDate});c.billing='pass';
+    if(!await save()){Object.assign(c,old);c.passes=old.passes||[];c.billing=old.billing;break;}backTo('client');notify('Wpłata i karnet zapisane.');break;
+   }
+   case 'pass-remove':{const c=findClient(id),passId=button.dataset.pass;if(!c||usedPass(passId)||!confirm('Usunąć błędnie wpisaną wpłatę?'))break;const old=c.passes;c.passes=c.passes.filter(p=>p.id!==passId);if(!await save())c.passes=old;render();break;}
+
   case 'preview-cue-volume':await previewCueVolume();break;
+   case 'preview-transition':await previewTransition();break;
   case 'back':backTo(button.dataset.fallback||'home');break;
   case 'open-plan':goto('plan',id);break;
   case 'new-plan':{
@@ -909,12 +1048,12 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
   case 'new-client':rememberRoute();modal={kind:'client'};pushRoute();render();break;
   case 'open-client':clientId=id;goto('client',id);break;
   case 'edit-client':rememberRoute();modal={kind:'client',clientId:id};pushRoute();render();break;
-  case 'close-modal':backTo('clients');break;
+  case 'close-modal':backTo(modal?.kind==='event'?'calendar':modal?.kind==='pass'?'client':'clients');break;
   case 'save-client':{let name=$('#client-name')?.value.trim(),notes=$('#client-notes')?.value.trim()||'';if(!name){alert('Wpisz imię lub nazwę podopiecznego.');break;}let c=modal?.clientId?findClient(modal.clientId):null,editing=!!c;if(c){c.name=name;c.notes=notes;}else{c={id:uid(),name,notes,progress:[]};data.clients.push(c);}modal=null;clientId=c.id;await save();if(editing&&navigationDepth>0){notify('Kartoteka zapisana.');backTo('client');}else{page='client';replaceRoute();render();notify('Kartoteka zapisana.');}break;}
   case 'add-progress':rememberRoute();modal={kind:'progress',clientId:id};pushRoute();render();break;
   case 'save-progress':{let c=findClient(modal?.clientId);if(!c)break;let exercise=$('#progress-exercise')?.value.trim()||'',result=$('#progress-result')?.value.trim()||'',note=$('#progress-note')?.value.trim()||'';if(!exercise&&!result&&!note){alert('Wpisz wynik albo notatkę.');break;}c.progress||=[];c.progress.push({id:uid(),exercise,result,note,timestamp:Date.now()});await save();notify('Postęp zapisany.');backTo('client');break;}
   case 'delete-progress':{let c=findClient(id);if(c&&confirm('Usunąć ten wpis postępu?')){c.progress=(c.progress||[]).filter(x=>x.id!==button.dataset.progress);await save();render();}break;}
-  case 'delete-client':{let c=findClient(id);if(c&&confirm(`Usunąć kartotekę „${c.name}” i wszystkie notatki o postępach? Plany treningowe zostaną zachowane bez przypisanej osoby.`)){data.clients=data.clients.filter(x=>x.id!==id);data.plans.filter(x=>x.clientId===id).forEach(x=>x.clientId='');await save();page='clients';replaceRoute();render();}break;}
+  case 'delete-client':{let c=findClient(id);if(c&&((c.passes||[]).length||data.events.some(e=>(e.attendance||[]).some(a=>a.clientId===id)))){notify('Nie można usunąć osoby z historią wpłat lub obecności.');break;}if(c&&confirm(`Usunąć kartotekę „${c.name}” i wszystkie notatki o postępach? Plany treningowe zostaną zachowane bez przypisanej osoby.`)){data.clients=data.clients.filter(x=>x.id!==id);data.plans.filter(x=>x.clientId===id).forEach(x=>x.clientId='');await save();page='clients';replaceRoute();render();}break;}
   case 'delete-log':if(confirm('Usunąć ten wpis z historii?')){data.logs=data.logs.filter(x=>x.id!==id);await save();render();}break;
   case 'start-timer':startTimer(findPlan(id));break;
   case 'timer-toggle':timerToggle();break;
