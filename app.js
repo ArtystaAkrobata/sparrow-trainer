@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline v1.1.4. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline v1.1.5. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -208,7 +208,14 @@ function homeView(){
    </div>
   </div>
  </section>
- <div class="card compact"><button class="list-card" data-action="goto" data-page="calendar"><span class="list-icon">${ico('calendar')}</span><span class="grow"><h3>Kalendarz treningów</h3><p>Zajęcia, obecności i karnety</p></span>${ico('arrow')}</button></div>
+ <section class="home-organizer" aria-labelledby="home-organizer-title">
+  <div class="home-section-heading"><h2 id="home-organizer-title">Organizacja</h2></div>
+  <button class="home-calendar-card" type="button" data-action="goto" data-page="calendar" aria-label="Otwórz kalendarz treningów">
+   <span class="home-calendar-icon" aria-hidden="true">${ico('calendar')}</span>
+   <span class="home-calendar-copy"><strong>Kalendarz treningów</strong><span>Terminy, obecności i karnety</span></span>
+   <span class="home-calendar-arrow" aria-hidden="true">${ico('arrow')}</span>
+  </button>
+ </section>
  <section class="home-recent" aria-labelledby="home-recent-title">
   <div class="home-section-heading"><h2 id="home-recent-title">Ostatnie plany</h2><button class="home-all" type="button" data-action="goto" data-page="library">Biblioteka ${ico('arrow')}</button></div>
   ${plans.length?`<div class="home-recent-list">${plans.map(homeRecentRow).join('')}</div>`:`<p class="home-recent-empty">Nie ma jeszcze zapisanych planów. Wybierz rodzaj treningu i utwórz pierwszy plan.</p>`}
