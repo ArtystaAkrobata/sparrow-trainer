@@ -207,6 +207,7 @@ function homeView(){
    </div>
   </div>
  </section>
+ <div class="card compact"><button class="list-card" data-action="goto" data-page="calendar"><span class="list-icon">${ico('calendar')}</span><span class="grow"><h3>Kalendarz treningów</h3><p>Zajęcia, obecności i karnety</p></span>${ico('arrow')}</button></div>
  <section class="home-recent" aria-labelledby="home-recent-title">
   <div class="home-section-heading"><h2 id="home-recent-title">Ostatnie plany</h2><button class="home-all" type="button" data-action="goto" data-page="library">Biblioteka ${ico('arrow')}</button></div>
   ${plans.length?`<div class="home-recent-list">${plans.map(homeRecentRow).join('')}</div>`:`<p class="home-recent-empty">Nie ma jeszcze zapisanych planów. Wybierz rodzaj treningu i utwórz pierwszy plan.</p>`}
@@ -327,7 +328,7 @@ function timerView(){if(!timer)return '<div class="card empty">Timer jest niedos
 ${done?`${btn('timer-complete',`${ico('check')} Zapisz wykonany trening`,'full big')}<div style="height:12px"></div>${btn('timer-exit',`Wróć do planu`,'secondary full')}`:`<div class="timer-controls">${btn('timer-backphase',`${ico('back')} Wstecz`,'secondary')}${btn('timer-toggle',`${ico(timer.running?'pause':'play')} ${timer.running?'Pauza':'Wznów'}`,'')}${btn('timer-next',`Dalej ${ico('skip')}`,'secondary')}</div>${timerExerciseList(p,ph)}<div class="timer-info"><div><span>Obwód</span><strong>${ph.round||'—'} / ${p.tabata.rounds}</strong></div><div><span>Stanowisko</span><strong>${ph.station||'—'} / ${n}</strong></div></div><div class="card"><div class="row between"><strong>${ico('sound')} Sygnały</strong><span class="data-tag">${data.settings.sound?'włączone':'wyłączone'}</span></div><p class="sub" style="margin:8px 0 0">${p.type==='group'?'Każdy uczestnik przechodzi na kolejne stanowisko po sygnale. Numer oznacza aktualną zmianę, nie ćwiczenie konkretnej osoby.':`Aktualne ćwiczenie: ${esc(p.exercises[Math.max(0,(ph.station||1)-1)]?.name||'—')}`}</p></div>`}</div>`;}
 function timerExerciseList(p,ph){
  const n=p.exercises.length,active=ph.kind==='work'?ph.station:ph.kind==='rest'?Math.min(n,ph.station+1):1,completed=ph.kind==='between'?n:ph.kind==='rest'?ph.station:ph.kind==='work'?ph.station-1:0;
- return '<div class="card timer-exercises"><div class="row between"><strong>'+ico('clipboard')+' Lista ćwiczeń</strong><span class="chip">'+(ph.kind==='work'?'OBWÓD '+ph.round:'PRZYGOTOWANIE')+'</span></div>'+p.exercises.map((ex,i)=>'<div class="timer-ex-row '+(i+1===active?'current':i+1<=completed?'finished':'')+'"><span class="timer-ex-index">'+(i+1<=completed&&i+1!==active?ico('check'):i+1)+'</span><strong>'+esc(ex.name||'Ćwiczenie '+(i+1))+'</strong>'+(i+1===active?'<span class="timer-ex-state">'+(ph.kind==='work'?'TRWA':'NASTĘPNE')+'</span>':'')+'</div>').join('')+(p.type==='group'?'<p class="sub">W obwodzie stacyjnym wyróżniona pozycja to kolejna zmiana; uczestnicy mogą zaczynać na różnych stanowiskach.</p>':'')+'</div>';
+ return '<div class="card timer-exercises"><div class="row between"><strong>'+ico('clipboard')+' Lista ćwiczeń</strong><span class="chip">'+(ph.kind==='work'?'OBWÓD '+ph.round:ph.kind==='between'?'ZMIANA OBWODU':'PRZYGOTOWANIE')+'</span></div><div class="timer-ex-scroll">'+p.exercises.map((ex,i)=>'<div class="timer-ex-row '+(i+1===active?'current':i+1<=completed?'finished':'')+'"><span class="timer-ex-index">'+(i+1<=completed&&i+1!==active?ico('check'):i+1)+'</span><strong>'+esc(ex.name||'Ćwiczenie '+(i+1))+'</strong>'+(i+1===active?'<span class="timer-ex-state">'+(ph.kind==='work'?'TRWA':'NASTĘPNE')+'</span>':'')+'</div>').join('')+'</div>'+(p.type==='group'?'<p class="sub">W obwodzie stacyjnym wyróżniona pozycja to kolejna zmiana; uczestnicy mogą zaczynać na różnych stanowiskach.</p>':'')+'</div>';
 }
 // Calendar and attendance are local, included in the existing backup.
 let calendarDay=today(),calendarMonth=calendarDay.slice(0,7),calendarEventId=null;
@@ -365,7 +366,7 @@ if(modal.kind==='event')return calendarModal();
  if(modal.kind==='client'){return `<div class="modal-wrap" id="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Podopieczny"><div class="row between"><h2>${c?'Edytuj kartotekę':'Nowy podopieczny'}</h2><button class="mini-ico" data-action="close-modal" aria-label="Zamknij">${ico('close')}</button></div>${input('Imię lub nazwa podopiecznego','client-name',c?.name||'','text','maxlength="100" placeholder="np. Jan Kowalski"') }<div class="field"><label>Notatki ogólne (opcjonalne)</label><textarea id="client-notes" rows="3" placeholder="Cel treningowy, wskazówki">${esc(c?.notes||'')}</textarea></div>${btn('save-client',`${ico('check')} Zapisz`,'full big')}</div></div>`;}
 if(modal.kind==='progress'){return `<div class="modal-wrap" id="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Dodaj postęp"><div class="row between"><h2>Zapisz postęp</h2><button class="mini-ico" data-action="close-modal">${ico('close')}</button></div><p class="sub">${esc(c?.name)}</p>${input('Ćwiczenie / umiejętność','progress-exercise','','text','placeholder="np. Podciąganie, front lever"')} ${input('Wynik (opcjonalnie)','progress-result','','text','placeholder="np. 8 powtórzeń, 15 s, 30 kg"')}<div class="field"><label>Notatka trenera</label><textarea id="progress-note" rows="3" placeholder="Co się poprawiło? Co ćwiczyć dalej?"></textarea></div>${btn('save-progress',`${ico('check')} Dodaj wpis`,'full big')}</div></div>`;}
 return '';}
-function render(){let views={home:homeView,group:()=>listView('group'),personal:()=>listView('personal'),library:libraryView,plan:planView,edit:editorView,clients:clientsView,client:clientView,calendar:calendarView,history:historyView,'history-detail':historyDetailView,settings:settingsView,timer:timerView};$('#app').innerHTML=shell((views[page]||homeView)())+renderModal();updateOnline();}
+function render(){let views={home:homeView,group:()=>listView('group'),personal:()=>listView('personal'),library:libraryView,plan:planView,edit:editorView,clients:clientsView,client:clientView,calendar:calendarView,history:historyView,'history-detail':historyDetailView,settings:settingsView,timer:timerView};$('#app').innerHTML=shell((views[page]||homeView)())+renderModal();updateOnline();const list=$('.timer-ex-scroll'),active=list?.querySelector('.current');if(list&&active)list.scrollTop=Math.max(0,active.offsetTop-list.offsetTop-list.clientHeight/2+active.clientHeight/2);}
 function setField(root,path,v){let [a,b]=path.split('.');if(b){root[a]||={};root[a][b]=v;}else root[a]=v;}
 function updateDraft(target){if(!draft||savingPlan)return;if(target.id==='p-client-new'){draft.inlineClientName=target.value;persistDraftChange();return;}let path=target.dataset.draft;if(path){let v=target.type==='checkbox'?target.checked:target.value;if(target.type==='number')v=asNum(v,0,0,1800);if(path==='clientId'&&v==='__new__')v='';setField(draft,path,v);}if(target.dataset.ex){let ex=draft.exercises.find(e=>e.id===target.dataset.ex);if(ex)ex[target.dataset.exKey]=target.value;}persistDraftChange();}
 let savingSnapshot=false;
@@ -807,6 +808,7 @@ function tick(){
   const next=timer.phases[timer.idx];
   timer.deadline+=next.sec*1000;
   timer.lastBeepSecond=0;timer.prepVoiceStarted=false;
+  if(now>=timer.deadline){timer.countdownClipPlayed=false;continue;}
   if(prev.kind==='work'||prev.kind==='rest'){
    vibrateTimer('end');
    const delay=endPlayed?.82:0;
@@ -841,7 +843,7 @@ function timerToggle(){
   timer.remainingMs=Math.max(0,timer.deadline-Date.now());timer.running=false;
   stopAllSparrowSounds();timer.prepVoiceStarted=false;timer.countdownClipPlayed=false;releaseWake();
  }else{
-  timer.running=true;timer.deadline=Date.now()+timer.remainingMs;recoverTimerAudio();
+  timer.running=true;timer.deadline=Date.now()+timer.remainingMs;clearInterval(ticker);ticker=setInterval(tick,100);recoverTimerAudio();
   const phase=timer.phases[timer.idx];
   if(phase.kind==='prep'&&timer.remainingMs<=10000&&playPrepVoice(timer.remainingMs))timer.prepVoiceStarted=true;
   if(phase.kind==='between'&&timer.remainingMs<=10000&&playPrepVoice(timer.remainingMs,true))timer.prepVoiceStarted=true;
@@ -862,6 +864,7 @@ function timerMove(dir){
  }
  const ph=timer.phases[timer.idx];
  timer.remainingMs=ph.sec*1000;timer.deadline=Date.now()+timer.remainingMs;recoverTimerAudio();
+ if(timer.running){clearInterval(ticker);ticker=setInterval(tick,100);}
  if(ph.kind==='prep')cuePreparation(timer.remainingMs,ph.sec);
  else if(ph.kind==='rest'||(ph.kind==='between'&&timer.remainingMs>10000))cueStationTicks(0,timer.remainingMs);
  else if(ph.kind==='between'){if(playPrepVoice(timer.remainingMs,true))timer.prepVoiceStarted=true;}
@@ -936,13 +939,13 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
     else{const method=c.billing||'unset',pass=method==='pass'?availablePass(c,e.date):null;if(method==='unset'){notify('Ustaw sposób rozliczenia w kartotece uczestnika.');break;}if(method==='pass'&&!pass){notify('Brak ważnego karnetu z wolnym wejściem.');break;}e.attendance.push({clientId:c.id,method,passId:pass?.id||null,timestamp:Date.now()});}
     if(!await save())e.attendance=old;render();break;
    }
-   case 'billing-save':{const c=findClient(id);if(!c)break;const old=c.billing;c.billing=$('#billing-method').value;if(!await save())c.billing=old;render();notify('Sposób rozliczenia zapisany.');break;}
+   case 'billing-save':{const c=findClient(id);if(!c)break;const old=c.billing;c.billing=$('#billing-method').value;if(!await save()){c.billing=old;render();break;}render();notify('Sposób rozliczenia zapisany.');break;}
    case 'pass-new':openLocalModal({kind:'pass',clientId:id});break;
    case 'pass-save':{
     const c=findClient(id);if(!c)break;const raw=$('#pass-amount').value,amount=Number(raw),limit=Number($('#pass-limit').value),start=$('#pass-start').value,end=$('#pass-end').value,paidDate=$('#pass-paid').value;
     if(!raw||!Number.isFinite(amount)||amount<0||!Number.isInteger(limit)||limit<1||limit>30||!start||!end||!paidDate||end<start||paidDate>today()){notify('Sprawdź kwotę, liczbę wejść i daty.');break;}
     const old=structuredClone(c);c.passes||=[];c.passes.push({id:uid(),amount:Math.round(amount*100)/100,limit,start,end,paidDate});c.billing='pass';
-    if(!await save()){Object.assign(c,old);c.passes=old.passes||[];break;}backTo('client');notify('Wpłata i karnet zapisane.');break;
+    if(!await save()){Object.assign(c,old);c.passes=old.passes||[];c.billing=old.billing;break;}backTo('client');notify('Wpłata i karnet zapisane.');break;
    }
    case 'pass-remove':{const c=findClient(id),passId=button.dataset.pass;if(!c||usedPass(passId)||!confirm('Usunąć błędnie wpisaną wpłatę?'))break;const old=c.passes;c.passes=c.passes.filter(p=>p.id!==passId);if(!await save())c.passes=old;render();break;}
 
