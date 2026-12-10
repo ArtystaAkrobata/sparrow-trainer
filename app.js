@@ -52,6 +52,7 @@ async function init(){
   window.addEventListener('online',()=>updateOnline());window.addEventListener('offline',()=>updateOnline());
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(timer?.running){requestWake();recoverTimerAudio();}}});
   window.addEventListener('focus',()=>{if(timer?.running)recoverTimerAudio();});
+  document.addEventListener('pointerdown',()=>{if(timer?.running&&audioCtx?.state!=='running')recoverTimerAudio();});
 }
 const findPlan=id=>data.plans.find(p=>p.id===id);
 const findClient=id=>data.clients.find(c=>c.id===id);
@@ -301,6 +302,8 @@ function settingsView(){
   <div class="cue-volume-scale" aria-hidden="true"><span>0%</span><span>100%</span><span>200%</span><span>300%</span><span>${MAX_CUE_VOLUME}%</span></div>
   <p class="sub" id="cue-volume-help">Nagrania są normalizowane, a wyższe ustawienia zwiększają ich głośność z ograniczeniem szczytów. Spotify ma osobną głośność.</p>
   ${btn('preview-cue-volume',`${ico('play')} Odsłuchaj`,'secondary full')}
+  ${btn('preview-transition',`${ico('play')} Test końca i startu`,'secondary full')}
+  <p class="sub">Włącz Spotify i ustaw głośność muzyki jak na zajęciach. Test odtworzy sygnał końca, następnie startu.</p>
  `,`<span class="pill" id="cue-volume-value">${volume}%</span>`)}
  ${settingsTile('sound-switches','settings','Dźwięki i wibracje',`
   ${cueToggle('sound','Dźwięki','Włącz lub wycisz wszystkie sygnały treningowe.')}
@@ -325,7 +328,7 @@ function settingsView(){
 }
 function durationPhases(p){let tab=p.tabata,phase=[];const n=Math.max(1,p.exercises.length),r=asNum(tab.rounds,2,1,20),work=asNum(tab.work,60,5,600),rest=asNum(tab.rest,40,0,600),between=asNum(tab.between,120,0,1800),prep=asNum(tab.prep,10,0,120);if(prep)phase.push({kind:'prep',label:'Przygotowanie',sec:prep,round:0,station:0});for(let round=1;round<=r;round++){for(let station=1;station<=n;station++){phase.push({kind:'work',label:p.type==='group'?'ĆWICZENIE':'PRACA',sec:work,round,station});if(station<n&&rest>0)phase.push({kind:'rest',label:'ZMIANA STANOWISKA',sec:rest,round,station});}if(round<r&&between>0)phase.push({kind:'between',label:'PRZERWA MIĘDZY OBWODAMI',sec:between,round,station:n});}return phase;}
 function timerView(){if(!timer)return '<div class="card empty">Timer jest niedostępny.</div>';let p=findPlan(timer.planId),ph=timer.phases[timer.idx],done=timer.idx>=timer.phases.length;if(!p){return '<div class="card empty">Nie znaleziono planu timera.</div>';}let n=p.exercises.length,sec=done?0:Math.max(0,Math.ceil(timer.remainingMs/1000));let ratio=done?0:Math.max(0,Math.min(100,timer.remainingMs/(ph.sec*1000)*100));return `<div class="row between" style="margin-bottom:11px"><button class="back" data-action="timer-exit">${ico('back')} Zakończ timer</button><span class="chip">${ico('offline')} OFFLINE</span></div><div class="timer-screen"><div class="timer-hero ${done?'done':ph?.kind!=='work'?'rest':''}"><div class="eyebrow">SPARROW / ${esc(p.name)}</div><div class="timer-phase" id="timer-phase">${done?'TRENING ZAKOŃCZONY':esc(ph.label)}</div><div class="timer-number" id="timer-count" role="timer" aria-live="off">${fmtTime(sec)}</div><div class="timer-meta" id="timer-meta">${done?'Wszystkie obwody zakończone':ph.kind==='prep'?'Zajmijcie stanowiska':ph.kind==='between'?`Obwód ${ph.round} zakończony`:`Obwód ${ph.round}/${p.tabata.rounds} · Zmiana ${ph.station}/${n}`}</div><div class="timer-progress"><div class="timer-fill" id="timer-fill" style="width:${ratio}%"></div></div><div class="sub">${done?'Świetna robota!':timer.running?'Odliczanie trwa': 'Pauza'}</div></div>
-${done?`${btn('timer-complete',`${ico('check')} Zapisz wykonany trening`,'full big')}<div style="height:12px"></div>${btn('timer-exit',`Wróć do planu`,'secondary full')}`:`<div class="timer-controls">${btn('timer-backphase',`${ico('back')} Wstecz`,'secondary')}${btn('timer-toggle',`${ico(timer.running?'pause':'play')} ${timer.running?'Pauza':'Wznów'}`,'')}${btn('timer-next',`Dalej ${ico('skip')}`,'secondary')}</div>${timerExerciseList(p,ph)}<div class="timer-info"><div><span>Obwód</span><strong>${ph.round||'—'} / ${p.tabata.rounds}</strong></div><div><span>Stanowisko</span><strong>${ph.station||'—'} / ${n}</strong></div></div><div class="card"><div class="row between"><strong>${ico('sound')} Sygnały</strong><span class="data-tag">${data.settings.sound?'włączone':'wyłączone'}</span></div><p class="sub" style="margin:8px 0 0">${p.type==='group'?'Każdy uczestnik przechodzi na kolejne stanowisko po sygnale. Numer oznacza aktualną zmianę, nie ćwiczenie konkretnej osoby.':`Aktualne ćwiczenie: ${esc(p.exercises[Math.max(0,(ph.station||1)-1)]?.name||'—')}`}</p></div>`}</div>`;}
+${done?`${btn('timer-complete',`${ico('check')} Zapisz wykonany trening`,'full big')}<div style="height:12px"></div>${btn('timer-exit',`Wróć do planu`,'secondary full')}`:`<div class="timer-controls">${btn('timer-backphase',`${ico('back')} Wstecz`,'secondary')}${btn('timer-toggle',`${ico(timer.running?'pause':'play')} ${timer.running?'Pauza':'Wznów'}`,'')}${btn('timer-next',`Dalej ${ico('skip')}`,'secondary')}</div>${timerExerciseList(p,ph)}<div class="timer-info"><div><span>Obwód</span><strong>${ph.round||'—'} / ${p.tabata.rounds}</strong></div><div><span>Stanowisko</span><strong>${ph.station||'—'} / ${n}</strong></div></div><div class="card"><div class="row between"><strong>${ico('sound')} Sygnały</strong><span class="data-tag" id="timer-audio-state">${data.settings.sound?'włączone':'wyłączone'}</span></div><p class="sub" id="timer-audio-warning" hidden>Android wstrzymał dźwięk. Wróć do SPARROW lub dotknij ekranu, aby wznowić.</p><p class="sub" style="margin:8px 0 0">${p.type==='group'?'Każdy uczestnik przechodzi na kolejne stanowisko po sygnale. Numer oznacza aktualną zmianę, nie ćwiczenie konkretnej osoby.':`Aktualne ćwiczenie: ${esc(p.exercises[Math.max(0,(ph.station||1)-1)]?.name||'—')}`}</p></div>`}</div>`;}
 function timerExerciseList(p,ph){
  const n=p.exercises.length,active=ph.kind==='work'?ph.station:ph.kind==='rest'?Math.min(n,ph.station+1):1,completed=ph.kind==='between'?n:ph.kind==='rest'?ph.station:ph.kind==='work'?ph.station-1:0;
  return '<div class="card timer-exercises"><div class="row between"><strong>'+ico('clipboard')+' Lista ćwiczeń</strong><span class="chip">'+(ph.kind==='work'?'OBWÓD '+ph.round:ph.kind==='between'?'ZMIANA OBWODU':'PRZYGOTOWANIE')+'</span></div><div class="timer-ex-scroll">'+p.exercises.map((ex,i)=>'<div class="timer-ex-row '+(i+1===active?'current':i+1<=completed?'finished':'')+'"><span class="timer-ex-index">'+(i+1<=completed&&i+1!==active?ico('check'):i+1)+'</span><strong>'+esc(ex.name||'Ćwiczenie '+(i+1))+'</strong>'+(i+1===active?'<span class="timer-ex-state">'+(ph.kind==='work'?'TRWA':'NASTĘPNE')+'</span>':'')+'</div>').join('')+'</div>'+(p.type==='group'?'<p class="sub">W obwodzie stacyjnym wyróżniona pozycja to kolejna zmiana; uczestnicy mogą zaczynać na różnych stanowiskach.</p>':'')+'</div>';
@@ -439,9 +442,10 @@ function setCueVolume(input){
  if(value)value.textContent=volume+'%';
  applyCueVolume();
 }
-let volumePreviewId=0,volumePreviewSource=null;
+let volumePreviewId=0,volumePreviewSource=null;const transitionPreviewSources=new Set();
 function stopVolumePreview(){
  volumePreviewId++;
+ for(const source of transitionPreviewSources){try{source.stop();}catch(e){}}transitionPreviewSources.clear();
  const source=volumePreviewSource;
  volumePreviewSource=null;
  if(source){try{source.stop();}catch(e){}}
@@ -478,6 +482,18 @@ async function previewCueVolume(){
  }catch(e){if(id===volumePreviewId)notify('Nie udało się odtworzyć próbki dźwięku.');}
 }
 
+async function previewTransition(){
+ stopVolumePreview();if(!data.settings.sound||!cueVolumeValue(data.settings.cueVolume)){notify('Włącz dźwięk i ustaw głośność powyżej 0%.');return;}
+ const ctx=ensureAudioContext(),id=volumePreviewId;if(!ctx){notify('Brak obsługi dźwięku.');return;}
+ try{
+  await ctx.resume();
+  const [end,go]=await Promise.all([data.settings.cueEnd?loadEndWorkAudio().catch(()=>fallbackCue(ctx,'end')):null,data.settings.cueGo?loadGoSound().catch(()=>fallbackCue(ctx,'work')):null]);
+  if(id!==volumePreviewId||page!=='settings'||!data.settings.sound)return;
+  if(!end&&!go){notify('Włącz sygnał końca lub startu.');return;}
+  let time=ctx.currentTime+.03;
+  for(const buffer of [end,go])if(buffer){const source=ctx.createBufferSource();source.buffer=buffer;source.connect(cueOutput(ctx));transitionPreviewSources.add(source);source.onended=()=>transitionPreviewSources.delete(source);source.start(time);time+=buffer.duration+.12;}
+ }catch(e){notify('Nie udało się odtworzyć testu dźwięku.');}
+}
 function ensureAudioContext(){
  const Audio=window.AudioContext||window.webkitAudioContext;
  if(!Audio)return null;
@@ -833,6 +849,8 @@ function tick(){
   timer.lastBeepSecond=remaining;
   if(!timelineActive()&&!timer.countdownClipPlayed&&data.settings.sound&&data.settings.cueEnd&&playEndWorkAudio(timer.remainingMs))timer.countdownClipPlayed=true;
  }
+ const status=$('#timer-audio-state'),warning=$('#timer-audio-warning'),blocked=data.settings.sound&&audioCtx?.state!=='running';
+ if(status)status.textContent=!data.settings.sound?'wyłączone':blocked?'wstrzymane':'aktywne';if(warning)warning.hidden=!blocked;
  const n=$('#timer-count'),bar=$('#timer-fill');
  if(n)n.textContent=fmtTime(timer.remainingMs/1000);
  if(bar&&ph)bar.style.width=`${Math.max(0,Math.min(100,timer.remainingMs/(ph.sec*1000)*100))}%`;
@@ -950,6 +968,7 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
    case 'pass-remove':{const c=findClient(id),passId=button.dataset.pass;if(!c||usedPass(passId)||!confirm('Usunąć błędnie wpisaną wpłatę?'))break;const old=c.passes;c.passes=c.passes.filter(p=>p.id!==passId);if(!await save())c.passes=old;render();break;}
 
   case 'preview-cue-volume':await previewCueVolume();break;
+   case 'preview-transition':await previewTransition();break;
   case 'back':backTo(button.dataset.fallback||'home');break;
   case 'open-plan':goto('plan',id);break;
   case 'new-plan':{
