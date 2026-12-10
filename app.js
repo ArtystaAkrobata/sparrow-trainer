@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline v1.1.0. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline v1.1.1. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -338,6 +338,8 @@ let calendarDay=today(),calendarMonth=calendarDay.slice(0,7),calendarEventId=nul
 const isoDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const dateFromISO=s=>new Date(s+'T12:00:00');
 const monthLast=s=>{const [y,m]=s.split('-').map(Number);return isoDate(new Date(y,m,0,12));};
+const passMonthEnd=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return '';const [y,m,d]=s.split('-').map(Number);return isoDate(new Date(y,m,Math.min(d,new Date(y,m+1,0,12).getDate()),12));};
+function updatePassDates(t){const paid=$('#pass-paid'),start=$('#pass-start'),end=$('#pass-end');if(!paid||!start||!end)return;if(t.id==='pass-start'){start.dataset.manual='1';return;}if(t.id==='pass-end'){end.dataset.manual='1';return;}if(t.id==='pass-paid'&&paid.value){if(!start.dataset.manual)start.value=paid.value;if(!end.dataset.manual)end.value=passMonthEnd(paid.value);}}
 const findEvent=id=>data.events.find(e=>e.id===id);
 const paymentLabel=m=>({multisport:'MultiSport',pass:'Karnet',single:'Jednorazowe',unset:'Nie ustawiono'}[m]||'Nie ustawiono');
 function usedPass(id){return data.events.reduce((sum,e)=>sum+(e.attendance||[]).filter(a=>a.passId===id).length,0);}
@@ -362,7 +364,7 @@ function calendarModal(){
  const e=findEvent(modal.eventId),day=e?.date||calendarDay,planOptions='<option value="">Bez planu</option>'+data.plans.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===e?.planId?'selected':'')+'>'+esc(p.name||'Plan bez nazwy')+'</option>').join('');
  return localModal(e?'Edytuj trening':'Zaplanuj trening',input('Nazwa zajęć','event-title',e?.title||'Trening grupowy')+input('Data','event-date',day,'date')+input('Godzina','event-time',e?.time||'17:30','time')+'<div class="field"><label>Rodzaj treningu</label><select id="event-type"><option value="group">Grupowy</option><option value="personal" '+(e?.type==='personal'?'selected':'')+'>Indywidualny</option></select></div><div class="field"><label>Przypisany plan</label><select id="event-plan">'+planOptions+'</select></div>'+(!e?input('Powtarzaj co tydzień (liczba tygodni)','event-weeks',1,'number','min="1" max="12"'):'')+btn('event-save','Zapisz trening','full')+(e?btn('event-delete','Usuń trening','secondary full','data-id="'+esc(e.id)+'"'):''));
 }
-function passModal(c){return localModal('Nowy opłacony karnet',input('Kwota (zł)','pass-amount',100,'number','min="0" step="0.01"')+input('Liczba wejść','pass-limit',4,'number','min="1" max="30"')+input('Data wpłaty','pass-paid',today(),'date')+input('Ważny od','pass-start',today(),'date')+input('Ważny do (włącznie)','pass-end',monthLast(today()),'date')+'<p class="sub">Domyślnie do końca miesiąca kalendarzowego. Możesz zmienić daty.</p>'+btn('pass-save','Zapisz wpłatę i karnet','full','data-id="'+esc(c.id)+'"'));}
+function passModal(c){return localModal('Nowy opłacony karnet',input('Kwota (zł)','pass-amount',100,'number','min="0" step="0.01"')+input('Liczba wejść','pass-limit',4,'number','min="1" max="30"')+input('Data wpłaty','pass-paid',today(),'date')+input('Ważny od','pass-start',today(),'date')+input('Ważny do (włącznie)','pass-end',passMonthEnd(today()),'date')+'<p class="sub">Domyślnie miesiąc od daty wpłaty. Możesz zmienić daty.</p>'+btn('pass-save','Zapisz wpłatę i karnet','full','data-id="'+esc(c.id)+'"'));}
 function renderModal(){if(!modal)return '';let c=modal.clientId?findClient(modal.clientId):null;
 if(modal.kind==='event')return calendarModal();
  if(modal.kind==='pass'&&c)return passModal(c);
@@ -899,6 +901,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
  let t=e.target;
+ if(['pass-paid','pass-start','pass-end'].includes(t.id)){updatePassDates(t);return;}
  if(t.id==='cue-volume'){setCueVolume(t);await save();return;}
  if(draft&&!savingPlan&&t.matches('[data-draft]')){
   if(t.dataset.draft==='type'){
