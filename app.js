@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline MVP v1.0.30. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline v1.1.0. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,7 +21,7 @@ function normalizeSoundSettings(input){
  return settings;
 }
 function stopAllSparrowSounds(){
- stopVolumePreview();stopFinishSound();stopGoSound();stopPrepVoice();stopEndWorkAudio();stopStationTicks();
+ cancelTimeline();stopVolumePreview();stopFinishSound();stopGoSound();stopPrepVoice();stopEndWorkAudio();stopStationTicks();
 }
 function preloadEnabledSounds(){
  if(!data.settings.sound)return;
@@ -49,7 +49,8 @@ async function init(){
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(e=>console.info('Offline install unavailable:',e));
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(page==='settings')render();});
   window.addEventListener('online',()=>updateOnline());window.addEventListener('offline',()=>updateOnline());
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(timer?.running)requestWake();}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(timer?.running){requestWake();recoverTimerAudio();}}});
+  window.addEventListener('focus',()=>{if(timer?.running)recoverTimerAudio();});
 }
 const findPlan=id=>data.plans.find(p=>p.id===id);
 const findClient=id=>data.clients.find(c=>c.id===id);
@@ -296,7 +297,7 @@ function settingsView(){
  ${settingsTile('volume-tile','sound','Głośność sygnałów Tabaty',`
   <input type="range" id="cue-volume" min="0" max="${MAX_CUE_VOLUME}" step="5" value="${volume}" aria-label="Głośność sygnałów Tabaty" aria-valuetext="${volume}%" aria-describedby="cue-volume-help">
   <div class="cue-volume-scale" aria-hidden="true"><span>0%</span><span>100%</span><span>200%</span><span>300%</span><span>${MAX_CUE_VOLUME}%</span></div>
-  <p class="sub" id="cue-volume-help">Powyżej 200% sygnały dostają dodatkowe wzmocnienie. Głośność muzyki pozostaje bez zmian.</p>
+  <p class="sub" id="cue-volume-help">Nagrania są normalizowane, a wyższe ustawienia zwiększają ich głośność z ograniczeniem szczytów. Spotify ma osobną głośność.</p>
   ${btn('preview-cue-volume',`${ico('play')} Odsłuchaj`,'secondary full')}
  `,`<span class="pill" id="cue-volume-value">${volume}%</span>`)}
  ${settingsTile('sound-switches','settings','Dźwięki i wibracje',`
@@ -322,7 +323,11 @@ function settingsView(){
 }
 function durationPhases(p){let tab=p.tabata,phase=[];const n=Math.max(1,p.exercises.length),r=asNum(tab.rounds,2,1,20),work=asNum(tab.work,60,5,600),rest=asNum(tab.rest,40,0,600),between=asNum(tab.between,120,0,1800),prep=asNum(tab.prep,10,0,120);if(prep)phase.push({kind:'prep',label:'Przygotowanie',sec:prep,round:0,station:0});for(let round=1;round<=r;round++){for(let station=1;station<=n;station++){phase.push({kind:'work',label:p.type==='group'?'ĆWICZENIE':'PRACA',sec:work,round,station});if(station<n&&rest>0)phase.push({kind:'rest',label:'ZMIANA STANOWISKA',sec:rest,round,station});}if(round<r&&between>0)phase.push({kind:'between',label:'PRZERWA MIĘDZY OBWODAMI',sec:between,round,station:n});}return phase;}
 function timerView(){if(!timer)return '<div class="card empty">Timer jest niedostępny.</div>';let p=findPlan(timer.planId),ph=timer.phases[timer.idx],done=timer.idx>=timer.phases.length;if(!p){return '<div class="card empty">Nie znaleziono planu timera.</div>';}let n=p.exercises.length,sec=done?0:Math.max(0,Math.ceil(timer.remainingMs/1000));let ratio=done?0:Math.max(0,Math.min(100,timer.remainingMs/(ph.sec*1000)*100));return `<div class="row between" style="margin-bottom:11px"><button class="back" data-action="timer-exit">${ico('back')} Zakończ timer</button><span class="chip">${ico('offline')} OFFLINE</span></div><div class="timer-screen"><div class="timer-hero ${done?'done':ph?.kind!=='work'?'rest':''}"><div class="eyebrow">SPARROW / ${esc(p.name)}</div><div class="timer-phase" id="timer-phase">${done?'TRENING ZAKOŃCZONY':esc(ph.label)}</div><div class="timer-number" id="timer-count" role="timer" aria-live="off">${fmtTime(sec)}</div><div class="timer-meta" id="timer-meta">${done?'Wszystkie obwody zakończone':ph.kind==='prep'?'Zajmijcie stanowiska':ph.kind==='between'?`Obwód ${ph.round} zakończony`:`Obwód ${ph.round}/${p.tabata.rounds} · Zmiana ${ph.station}/${n}`}</div><div class="timer-progress"><div class="timer-fill" id="timer-fill" style="width:${ratio}%"></div></div><div class="sub">${done?'Świetna robota!':timer.running?'Odliczanie trwa': 'Pauza'}</div></div>
-${done?`${btn('timer-complete',`${ico('check')} Zapisz wykonany trening`,'full big')}<div style="height:12px"></div>${btn('timer-exit',`Wróć do planu`,'secondary full')}`:`<div class="timer-controls">${btn('timer-backphase',`${ico('back')} Wstecz`,'secondary')}${btn('timer-toggle',`${ico(timer.running?'pause':'play')} ${timer.running?'Pauza':'Wznów'}`,'')}${btn('timer-next',`Dalej ${ico('skip')}`,'secondary')}</div><div class="timer-info"><div><span>Obwód</span><strong>${ph.round||'—'} / ${p.tabata.rounds}</strong></div><div><span>Stanowisko</span><strong>${ph.station||'—'} / ${n}</strong></div></div><div class="card"><div class="row between"><strong>${ico('sound')} Sygnały</strong><span class="data-tag">${data.settings.sound?'włączone':'wyłączone'}</span></div><p class="sub" style="margin:8px 0 0">${p.type==='group'?'Każdy uczestnik przechodzi na kolejne stanowisko po sygnale. Numer oznacza aktualną zmianę, nie ćwiczenie konkretnej osoby.':`Aktualne ćwiczenie: ${esc(p.exercises[Math.max(0,(ph.station||1)-1)]?.name||'—')}`}</p></div>`}</div>`;}
+${done?`${btn('timer-complete',`${ico('check')} Zapisz wykonany trening`,'full big')}<div style="height:12px"></div>${btn('timer-exit',`Wróć do planu`,'secondary full')}`:`<div class="timer-controls">${btn('timer-backphase',`${ico('back')} Wstecz`,'secondary')}${btn('timer-toggle',`${ico(timer.running?'pause':'play')} ${timer.running?'Pauza':'Wznów'}`,'')}${btn('timer-next',`Dalej ${ico('skip')}`,'secondary')}</div>${timerExerciseList(p,ph)}<div class="timer-info"><div><span>Obwód</span><strong>${ph.round||'—'} / ${p.tabata.rounds}</strong></div><div><span>Stanowisko</span><strong>${ph.station||'—'} / ${n}</strong></div></div><div class="card"><div class="row between"><strong>${ico('sound')} Sygnały</strong><span class="data-tag">${data.settings.sound?'włączone':'wyłączone'}</span></div><p class="sub" style="margin:8px 0 0">${p.type==='group'?'Każdy uczestnik przechodzi na kolejne stanowisko po sygnale. Numer oznacza aktualną zmianę, nie ćwiczenie konkretnej osoby.':`Aktualne ćwiczenie: ${esc(p.exercises[Math.max(0,(ph.station||1)-1)]?.name||'—')}`}</p></div>`}</div>`;}
+function timerExerciseList(p,ph){
+ const n=p.exercises.length,active=ph.kind==='work'?ph.station:ph.kind==='rest'?Math.min(n,ph.station+1):1,completed=ph.kind==='between'?n:ph.kind==='rest'?ph.station:ph.kind==='work'?ph.station-1:0;
+ return '<div class="card timer-exercises"><div class="row between"><strong>'+ico('clipboard')+' Lista ćwiczeń</strong><span class="chip">'+(ph.kind==='work'?'OBWÓD '+ph.round:'PRZYGOTOWANIE')+'</span></div>'+p.exercises.map((ex,i)=>'<div class="timer-ex-row '+(i+1===active?'current':i+1<=completed?'finished':'')+'"><span class="timer-ex-index">'+(i+1<=completed&&i+1!==active?ico('check'):i+1)+'</span><strong>'+esc(ex.name||'Ćwiczenie '+(i+1))+'</strong>'+(i+1===active?'<span class="timer-ex-state">'+(ph.kind==='work'?'TRWA':'NASTĘPNE')+'</span>':'')+'</div>').join('')+(p.type==='group'?'<p class="sub">W obwodzie stacyjnym wyróżniona pozycja to kolejna zmiana; uczestnicy mogą zaczynać na różnych stanowiskach.</p>':'')+'</div>';
+}
 function renderModal(){if(!modal)return '';let c=modal.clientId?findClient(modal.clientId):null;
 if(modal.kind==='client'){return `<div class="modal-wrap" id="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Podopieczny"><div class="row between"><h2>${c?'Edytuj kartotekę':'Nowy podopieczny'}</h2><button class="mini-ico" data-action="close-modal" aria-label="Zamknij">${ico('close')}</button></div>${input('Imię lub nazwa podopiecznego','client-name',c?.name||'','text','maxlength="100" placeholder="np. Jan Kowalski"') }<div class="field"><label>Notatki ogólne (opcjonalne)</label><textarea id="client-notes" rows="3" placeholder="Cel treningowy, wskazówki">${esc(c?.notes||'')}</textarea></div>${btn('save-client',`${ico('check')} Zapisz`,'full big')}</div></div>`;}
 if(modal.kind==='progress'){return `<div class="modal-wrap" id="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Dodaj postęp"><div class="row between"><h2>Zapisz postęp</h2><button class="mini-ico" data-action="close-modal">${ico('close')}</button></div><p class="sub">${esc(c?.name)}</p>${input('Ćwiczenie / umiejętność','progress-exercise','','text','placeholder="np. Podciąganie, front lever"')} ${input('Wynik (opcjonalnie)','progress-result','','text','placeholder="np. 8 powtórzeń, 15 s, 30 kg"')}<div class="field"><label>Notatka trenera</label><textarea id="progress-note" rows="3" placeholder="Co się poprawiło? Co ćwiczyć dalej?"></textarea></div>${btn('save-progress',`${ico('check')} Dodaj wpis`,'full big')}</div></div>`;}
@@ -366,10 +371,7 @@ function downloadText(text,filename){let blob=new Blob([text],{type:'application
 let cueMasterGain=null,cueMakeupGain=null;
 function cueGainStages(volume){
  const linear=cueVolumeValue(volume)/100;
- if(linear<=2)return [linear,1];
- // Apply most of the extra boost after compression so it is not compressed away.
- const before=2+(linear-2)*.30;
- return [before,linear/before];
+ return [linear===0?0:Math.min(3,linear*1.35),linear<=1?1:1+(linear-1)*.65];
 }
 function cueOutput(ctx){
  if(cueMasterGain)return cueMasterGain;
@@ -381,9 +383,9 @@ function cueOutput(ctx){
   curve[i]=a<=.9?x:Math.sign(x)*(.9+.08*(1-Math.exp(-(a-.9)/.08)));
  }
  [master.gain.value,makeup.gain.value]=cueGainStages(data.settings.cueVolume);
- compressor.threshold.value=-5;compressor.knee.value=8;compressor.ratio.value=4;
+ compressor.threshold.value=-15;compressor.knee.value=6;compressor.ratio.value=3;
  compressor.attack.value=.003;compressor.release.value=.10;
- guardInput.gain.value=.25;
+ guardInput.gain.value=.48;
  guard.curve=curve;
  master.connect(compressor);compressor.connect(makeup);makeup.connect(guardInput);guardInput.connect(guard);guard.connect(ctx.destination);
  cueMasterGain=master;cueMakeupGain=makeup;
@@ -445,7 +447,7 @@ async function previewCueVolume(){
 function ensureAudioContext(){
  const Audio=window.AudioContext||window.webkitAudioContext;
  if(!Audio)return null;
- audioCtx ||= new Audio();
+ if(!audioCtx){audioCtx=new Audio();audioCtx.addEventListener('statechange',()=>{if(audioCtx.state!=='running'){cancelTimeline();}else if(timer?.running){scheduleTimeline();}});}
  return audioCtx;
 }
 
@@ -464,7 +466,7 @@ function loadPrepVoice(){
   const text=atob(base64.trim()),bytes=new Uint8Array(text.length);
   for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);
   return ctx.decodeAudioData(bytes.buffer);
- }).then(buffer=>{prepVoiceBuffer=buffer;return buffer;}).catch(err=>{prepVoiceLoading=null;throw err;});
+ }).then(buffer=>{prepVoiceBuffer=normalizeCue(buffer);return prepVoiceBuffer;}).catch(err=>{prepVoiceLoading=null;throw err;});
  return prepVoiceLoading;
 }
 function stopPrepVoice(){
@@ -515,7 +517,7 @@ function loadEndWorkAudio(){
   const raw=atob(base64.trim()),bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
   return ctx.decodeAudioData(bytes.buffer);
- }).then(buffer=>{endWorkBuffer=buffer;return buffer;}).catch(e=>{endWorkLoading=null;throw e;});
+ }).then(buffer=>{endWorkBuffer=normalizeCue(buffer);return endWorkBuffer;}).catch(e=>{endWorkLoading=null;throw e;});
  return endWorkLoading;
 }
 function stopEndWorkAudio(){
@@ -561,7 +563,7 @@ function loadGoSound(){
   const raw=atob(encoded.trim()),bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
   return ctx.decodeAudioData(bytes.buffer);
- }).then(buffer=>{goSoundBuffer=buffer;return buffer;}).catch(e=>{goSoundLoading=null;throw e;});
+ }).then(buffer=>{goSoundBuffer=normalizeCue(buffer);return goSoundBuffer;}).catch(e=>{goSoundLoading=null;throw e;});
  return goSoundLoading;
 }
 function playGoSound(delay=0){
@@ -670,7 +672,7 @@ function loadFinishSound(){
   const raw=atob(encoded.trim()),bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
   return ctx.decodeAudioData(bytes.buffer);
- }).then(buf=>{finishSoundBuffer=buf;return buf;}).catch(e=>{finishSoundLoading=null;throw e;});
+ }).then(buf=>{finishSoundBuffer=normalizeCue(buf);return finishSoundBuffer;}).catch(e=>{finishSoundLoading=null;throw e;});
  return finishSoundLoading;
 }
 function playFinishSound(delay=0){
@@ -697,28 +699,76 @@ function vibrateTimer(kind){
  if(!data.settings.vibration||!('vibrate' in navigator))return;
  try{navigator.vibrate(kind==='done'?[110,110,110]:kind==='end'?[160]:[70]);}catch(e){}
 }
+// Schedule critical transitions on the audio clock rather than on background JS timers.
+const timelineSources=new Set();let timelineOwner=null;
+function normalizeCue(buffer){
+ let peak=0,sum=0,count=0;
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){const a=buffer.getChannelData(ch);for(let i=0;i<a.length;i++){const v=Math.abs(a[i]);peak=Math.max(peak,v);if(v>.015){sum+=v*v;count++;}}}
+ const gain=Math.min(8,.96/Math.max(.001,peak),.32/Math.max(.001,Math.sqrt(sum/Math.max(1,count))));
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){const a=buffer.getChannelData(ch);for(let i=0;i<a.length;i++)a[i]*=gain;}
+ return buffer;
+}
+function fallbackCue(ctx,kind){
+ const sec=kind==='end'?3.65:kind==='done'?.8:.42,rate=ctx.sampleRate,b=ctx.createBuffer(1,Math.ceil(sec*rate),rate),a=b.getChannelData(0);
+ const notes=kind==='end'?[[0,.15,950],[1,.15,950],[2,.15,950],[3,.6,630]]:kind==='done'?[[0,.23,750],[.28,.45,1100]]:[[0,.38,1450]];
+ for(const [offset,len,f] of notes){for(let i=0;i<len*rate;i++){const t=i/rate,index=Math.floor(offset*rate)+i;if(index>=a.length)break;const env=Math.min(1,t/.008,(len-t)/.035);a[index]=.82*Math.max(0,env)*(.8*Math.sin(2*Math.PI*f*t)+.2*Math.sin(4*Math.PI*f*t));}}
+ return b;
+}
+function cancelTimeline(){for(const src of timelineSources){try{src.stop();}catch(e){}}timelineSources.clear();timelineOwner=null;}
+function timelineActive(){return timelineOwner===timer&&!!timer&&audioCtx?.state==='running';}
+function scheduleTimeline(){
+ const ctx=audioCtx;if(!timer?.running||!data.settings.sound||!cueVolumeValue(data.settings.cueVolume)||ctx?.state!=='running'||timelineActive())return;
+ cancelTimeline();timelineOwner=timer;
+ const now=Date.now(),audioNow=ctx.currentTime;
+ function enqueue(buffer,when){
+  if(!buffer||when+buffer.duration*1000<=now+35)return;
+  const offset=Math.max(0,(now-when)/1000),source=ctx.createBufferSource();
+  source.buffer=buffer;source.connect(cueOutput(ctx));timelineSources.add(source);
+  source.onended=()=>timelineSources.delete(source);
+  source.start(audioNow+Math.max(.015,(when-now)/1000),offset);
+ }
+ const end=data.settings.cueEnd?(endWorkBuffer||fallbackCue(ctx,'end')):null;
+ const go=data.settings.cueGo?(goSoundBuffer||fallbackCue(ctx,'work')):null;
+ const finish=data.settings.cueFinish?(finishSoundBuffer||fallbackCue(ctx,'done')):null;
+ let deadline=timer.deadline;
+ for(let i=timer.idx;i<timer.phases.length;i++){
+  const phase=timer.phases[i],next=timer.phases[i+1],countdown=['work','rest'].includes(phase.kind)&&end;
+  if(countdown)enqueue(end,deadline-3000);
+  const gap=countdown?820:0;
+  if(next?.kind==='work')enqueue(go,deadline+gap);
+  if(!next)enqueue(finish,deadline+gap);
+  if(next)deadline+=next.sec*1000;
+ }
+}
+function recoverTimerAudio(){
+ if(!timer?.running||!data.settings.sound)return;
+ const ctx=ensureAudioContext();if(!ctx)return;
+ if(ctx.state==='running')scheduleTimeline();else ctx.resume().then(()=>{if(timer?.running)scheduleTimeline();}).catch(()=>{});
+}
 function timerBeep(kind='work',delay=0){
  if((kind==='work'||kind==='done')&&delay===0)vibrateTimer(kind);
  if(!data.settings.sound)return;
- if(kind==='work')playGoSound(delay);
- if(kind==='done')playFinishSound(delay);
+ if(kind==='work'&&data.settings.cueGo&&!playGoSound(delay))playFallbackNow('work',delay);
+ if(kind==='done'&&data.settings.cueFinish&&!playFinishSound(delay))playFallbackNow('done',delay);
 }
+function playFallbackNow(kind,delay=0){const ctx=ensureAudioContext();if(!ctx||ctx.state!=='running'||!cueVolumeValue(data.settings.cueVolume))return;const src=ctx.createBufferSource();src.buffer=fallbackCue(ctx,kind);src.connect(cueOutput(ctx));const set=kind==='done'?finishSoundSources:goSoundSources;set.add(src);src.onended=()=>set.delete(src);src.start(ctx.currentTime+.015+delay);}
 async function requestWake(){if(!('wakeLock' in navigator)||wakeLock||document.hidden)return;try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null);}catch(e){/* Android/browser may deny */}}
 async function releaseWake(){try{await wakeLock?.release();}catch(e){}wakeLock=null;}
-function startTimer(p){if(!p.exercises.length||!p.tabata?.enabled){notify('Włącz Tabatę i dodaj ćwiczenia.');return;}timer={planId:p.id,phases:durationPhases(p),idx:0,running:true,remainingMs:0,deadline:0,lastBeepSecond:0,countdownClipPlayed:false,prepVoiceStarted:false};timer.remainingMs=timer.phases[0].sec*1000;timer.deadline=Date.now()+timer.remainingMs;rememberRoute();page='timer';pushRoute();render();ensureAudioContext()?.resume().catch(()=>{});if(timer.phases[0].kind==='prep')cuePreparation(timer.remainingMs,timer.phases[0].sec);else timerBeep(timer.phases[0].kind);if(data.settings.sound){if(data.settings.cuePrep||data.settings.cueBetween)loadPrepVoice().catch(()=>{});if(data.settings.cueEnd)loadEndWorkAudio().catch(()=>{});if(data.settings.cueGo)loadGoSound().catch(()=>{});if(data.settings.cueFinish)loadFinishSound().catch(()=>{});if(data.settings.cueTicks)loadStationTicks().catch(()=>{});}requestWake();clearInterval(ticker);ticker=setInterval(tick,100);}
+function startTimer(p){if(!p||!p.exercises.length||!p.tabata?.enabled){notify('Włącz Tabatę i dodaj ćwiczenia.');return;}timer={planId:p.id,phases:durationPhases(p),idx:0,running:true,remainingMs:0,deadline:0,lastBeepSecond:0,countdownClipPlayed:false,prepVoiceStarted:false};timer.remainingMs=timer.phases[0].sec*1000;timer.deadline=Date.now()+timer.remainingMs;rememberRoute();page='timer';pushRoute();render();recoverTimerAudio();if(timer.phases[0].kind==='prep')cuePreparation(timer.remainingMs,timer.phases[0].sec);else timerBeep(timer.phases[0].kind);if(data.settings.sound){if(data.settings.cuePrep||data.settings.cueBetween)loadPrepVoice().catch(()=>{});if(data.settings.cueEnd)loadEndWorkAudio().catch(()=>{});if(data.settings.cueGo)loadGoSound().catch(()=>{});if(data.settings.cueFinish)loadFinishSound().catch(()=>{});if(data.settings.cueTicks)loadStationTicks().catch(()=>{});}requestWake();clearInterval(ticker);ticker=setInterval(tick,100);}
 function tick(){
  if(!timer||!timer.running)return;
  const now=Date.now();let guard=0;
+ if(audioCtx?.state==='running'&&!timelineActive())scheduleTimeline();
  while(timer&&timer.idx<timer.phases.length&&now>=timer.deadline&&guard++<3000){
   const prev=timer.phases[timer.idx];
   if(prev.kind==='prep'||prev.kind==='between')stopPrepVoice();
   if(prev.kind==='rest'||prev.kind==='between')stopStationTicks();
-  const endPlayed=timer.countdownClipPlayed;
+  const owned=timelineActive(),endPlayed=owned?data.settings.cueEnd:timer.countdownClipPlayed;
   timer.idx++;
   if(timer.idx>=timer.phases.length){
    timer.running=false;timer.remainingMs=0;clearInterval(ticker);releaseWake();
    if(prev.kind==='work'||prev.kind==='rest')vibrateTimer('end');
-   timerBeep('done',endPlayed?.82:0);
+   if(!owned)timerBeep('done',endPlayed?.82:0);else vibrateTimer('done');
    render();return;
   }
   const next=timer.phases[timer.idx];
@@ -730,11 +780,11 @@ function tick(){
    if(next.kind==='rest'||(next.kind==='between'&&next.sec>10))cueStationTicks(delay,next.sec*1000);
    else if(next.kind==='between'){if(playPrepVoice(next.sec*1000,true))timer.prepVoiceStarted=true;}
    else if(next.kind==='prep')cuePreparation(next.sec*1000,next.sec);
-   else timerBeep(next.kind,delay);
+   else if(!owned)timerBeep(next.kind,delay);else if(next.kind==='work')vibrateTimer('work');
   }else if(next.kind==='rest'||(next.kind==='between'&&next.sec>10))cueStationTicks(0,next.sec*1000);
   else if(next.kind==='prep')cuePreparation(next.sec*1000,next.sec);
   else if(next.kind==='between'){if(playPrepVoice(next.sec*1000,true))timer.prepVoiceStarted=true;}
-  else timerBeep(next.kind);
+  else if(!owned)timerBeep(next.kind);else if(next.kind==='work')vibrateTimer('work');
   timer.countdownClipPlayed=false;render();
  }
  if(!timer||timer.idx>=timer.phases.length)return;
@@ -746,7 +796,7 @@ function tick(){
  if(ph.kind==='rest'&&timer.remainingMs<=3000)stopStationTicks();
  if((ph.kind==='work'||ph.kind==='rest')&&remaining<=3&&remaining>=1&&remaining!==timer.lastBeepSecond){
   timer.lastBeepSecond=remaining;
-  if(!timer.countdownClipPlayed&&data.settings.sound&&data.settings.cueEnd&&playEndWorkAudio(timer.remainingMs))timer.countdownClipPlayed=true;
+  if(!timelineActive()&&!timer.countdownClipPlayed&&data.settings.sound&&data.settings.cueEnd&&playEndWorkAudio(timer.remainingMs))timer.countdownClipPlayed=true;
  }
  const n=$('#timer-count'),bar=$('#timer-fill');
  if(n)n.textContent=fmtTime(timer.remainingMs/1000);
@@ -758,12 +808,12 @@ function timerToggle(){
   timer.remainingMs=Math.max(0,timer.deadline-Date.now());timer.running=false;
   stopAllSparrowSounds();timer.prepVoiceStarted=false;timer.countdownClipPlayed=false;releaseWake();
  }else{
-  timer.running=true;timer.deadline=Date.now()+timer.remainingMs;
+  timer.running=true;timer.deadline=Date.now()+timer.remainingMs;recoverTimerAudio();
   const phase=timer.phases[timer.idx];
   if(phase.kind==='prep'&&timer.remainingMs<=10000&&playPrepVoice(timer.remainingMs))timer.prepVoiceStarted=true;
   if(phase.kind==='between'&&timer.remainingMs<=10000&&playPrepVoice(timer.remainingMs,true))timer.prepVoiceStarted=true;
   if((phase.kind==='rest'&&timer.remainingMs>3000)||(phase.kind==='between'&&timer.remainingMs>10000))cueStationTicks(0,timer.remainingMs);
-  if(['work','rest'].includes(phase.kind)&&timer.remainingMs<=3000&&playEndWorkAudio(timer.remainingMs)){
+  if(!timelineActive()&&['work','rest'].includes(phase.kind)&&timer.remainingMs<=3000&&playEndWorkAudio(timer.remainingMs)){
    timer.countdownClipPlayed=true;timer.lastBeepSecond=Math.ceil(timer.remainingMs/1000);
   }
   requestWake();
@@ -778,7 +828,7 @@ function timerMove(dir){
   timer.running=false;timer.remainingMs=0;clearInterval(ticker);releaseWake();timerBeep('done');render();return;
  }
  const ph=timer.phases[timer.idx];
- timer.remainingMs=ph.sec*1000;timer.deadline=Date.now()+timer.remainingMs;
+ timer.remainingMs=ph.sec*1000;timer.deadline=Date.now()+timer.remainingMs;recoverTimerAudio();
  if(ph.kind==='prep')cuePreparation(timer.remainingMs,ph.sec);
  else if(ph.kind==='rest'||(ph.kind==='between'&&timer.remainingMs>10000))cueStationTicks(0,timer.remainingMs);
  else if(ph.kind==='between'){if(playPrepVoice(timer.remainingMs,true))timer.prepVoiceStarted=true;}
