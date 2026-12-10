@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline v1.1.2. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline v1.1.3. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -260,8 +260,13 @@ ${newDraftKey?`<div style="margin-top:10px">${btn('discard-draft',`${ico('trash'
 function numberField(label,path,value,min,max){return `<div class="field"><label>${label}</label><input type="number" inputmode="numeric" data-draft="${path}" min="${min}" max="${max}" value="${esc(value)}"></div>`;}
 function clientsView(){let arr=[...data.clients].sort((a,b)=>a.name.localeCompare(b.name,'pl'));return `<div class="title-row"><div><div class="eyebrow">TRENINGI INDYWIDUALNE</div><h1>Podopieczni</h1><div class="sub">Wyniki, notatki i historia każdej osoby</div></div></div>${btn('new-client',`${ico('plus')} Dodaj podopiecznego`,'full')}
 <div class="section-title">KARTOTEKI · ${arr.length}</div>${arr.length?arr.map(c=>`<div class="card compact"><button class="list-card" data-action="open-client" data-id="${esc(c.id)}"><span class="list-icon">${ico('user')}</span><span class="grow"><h3>${esc(c.name)}</h3><p>${c.progress?.length||0} wpisów postępów · ${data.logs.filter(l=>l.clientId===c.id).length} treningów</p></span>${ico('arrow')}</button></div>`).join(''):'<div class="card empty">'+ico('users')+'<strong>Nie ma jeszcze podopiecznych</strong><p>Dodaj osobę, by prowadzić jej notatki.</p></div>'}<p class="footnote">Dane podopiecznych pozostają tylko w pamięci tego urządzenia. Nie są wysyłane na GitHub ani do chmury.</p>`;}
+const progressDrafts=new Map();let progressWriteBusy=false;
+function progressForm(c){
+ const d=progressDrafts.get(c.id)||{};
+ return '<div class="card" id="inline-progress"><div class="field"><label for="inline-progress-note">Notatka trenera</label><textarea id="inline-progress-note" data-progress-field="note" rows="3" placeholder="Co się poprawiło? Co ćwiczyć dalej?">'+esc(d.note||'')+'</textarea></div>'+input('Ćwiczenie / umiejętność (opcjonalnie)','inline-progress-exercise',d.exercise||'','text','data-progress-field="exercise" placeholder="np. Podciąganie, front lever"')+input('Wynik (opcjonalnie)','inline-progress-result',d.result||'','text','data-progress-field="result" placeholder="np. 8 powtórzeń, 15 s, 30 kg"')+btn('save-inline-progress',ico('check')+' Zapisz wpis','full','data-id="'+esc(c.id)+'"')+'</div>';
+}
 function clientView(){let c=findClient(clientId);if(!c)return `<div class="card empty">Nie znaleziono osoby.</div>`;let plans=data.plans.filter(p=>p.clientId===c.id).sort((a,b)=>b.date.localeCompare(a.date)), logs=data.logs.filter(l=>l.clientId===c.id).sort((a,b)=>b.timestamp-a.timestamp);return `${backButton('clients')}<div class="plan-top"><span class="chip">${ico('user')} PODOPIECZNY</span><h1>${esc(c.name)}</h1>${c.notes?`<p class="sub" style="white-space:pre-wrap">${esc(c.notes)}</p>`:''}<div class="row wrap">${btn('edit-client',`${ico('edit')} Edytuj dane`,'secondary','data-id="'+esc(c.id)+'"')}${btn('add-progress',`${ico('plus')} Dodaj postęp`,'','data-id="'+esc(c.id)+'"')}</div></div>
-${billingView(c)}<div class="section-title">POSTĘPY I NOTATKI · ${(c.progress||[]).length}</div>${(c.progress||[]).length?[...c.progress].sort((a,b)=>b.timestamp-a.timestamp).map(x=>`<div class="card"><div class="row between"><strong>${esc(x.exercise||'Notatka trenera')}</strong><button class="mini-ico" data-action="delete-progress" data-id="${esc(c.id)}" data-progress="${esc(x.id)}" aria-label="Usuń wpis">${ico('trash')}</button></div><div class="small muted">${new Date(x.timestamp).toLocaleDateString('pl-PL')}</div>${x.result?`<div class="tag" style="margin:8px 0">${esc(x.result)}</div>`:''}${x.note?`<p style="white-space:pre-wrap;margin:7px 0 0">${esc(x.note)}</p>`:''}</div>`).join(''):'<div class="card empty">Nie zapisano jeszcze postępów.</div>'}
+${billingView(c)}<div class="section-title">POSTĘPY I NOTATKI · ${(c.progress||[]).length}</div>${progressForm(c)}${(c.progress||[]).length?[...c.progress].sort((a,b)=>b.timestamp-a.timestamp).map(x=>`<div class="card"><div class="row between"><strong>${esc(x.exercise||'Notatka trenera')}</strong><button class="mini-ico" data-action="delete-progress" data-id="${esc(c.id)}" data-progress="${esc(x.id)}" aria-label="Usuń wpis">${ico('trash')}</button></div><div class="small muted">${new Date(x.timestamp).toLocaleDateString('pl-PL')}</div>${x.result?`<div class="tag" style="margin:8px 0">${esc(x.result)}</div>`:''}${x.note?`<p style="white-space:pre-wrap;margin:7px 0 0">${esc(x.note)}</p>`:''}</div>`).join(''):'<div class="card empty">Nie zapisano jeszcze postępów.</div>'}
 <div class="section-title">PLANY TEJ OSOBY · ${plans.length}</div>${btn('new-plan',`${ico('plus')} ${newPlanLabel('personal',c.id,'Nowy plan dla tej osoby')}`,'secondary full','data-type="personal" data-client="'+esc(c.id)+'"')}${plans.map(planCard).join('')}
 <div class="section-title">WYKONANE TRENINGI · ${logs.length}</div>${logs.slice(0,10).map(l=>`<div class="card"><strong>${esc(l.name)}</strong><div class="sub">${new Date(l.timestamp).toLocaleDateString('pl-PL')}</div></div>`).join('')}${btn('delete-client',`${ico('trash')} Usuń kartotekę`,'minor full','data-id="'+esc(c.id)+'"')}`;}
 function historyView(){
@@ -907,6 +912,7 @@ function leaveTimer(){if(timer&&timer.idx<timer.phases.length&&!confirm('Zakońc
 // Event delegation — views are re-rendered as independent screens.
 document.addEventListener('toggle',e=>{if(e.target?.id==='volume-tile'&&!e.target.open)stopVolumePreview();},true);
 document.addEventListener('input',e=>{
+ if(page==='client'&&e.target?.dataset?.progressField){const field=e.target.dataset.progressField;if(['note','exercise','result'].includes(field)){const d=progressDrafts.get(clientId)||{};d[field]=e.target.value;progressDrafts.set(clientId,d);}return;}
  if(e.target?.id==='cue-volume')setCueVolume(e.target);
  else if(e.target?.matches('[data-draft],[data-ex],#p-client-new'))updateDraft(e.target);
 });
@@ -942,7 +948,7 @@ document.addEventListener('change',async e=>{
   await save();
  }
 }
- if(t.id==='import-file'&&t.files[0]){try{let contents=await t.files[0].text(),candidate=JSON.parse(contents);if(!candidate||!Array.isArray(candidate.plans)||!Array.isArray(candidate.clients)||!Array.isArray(candidate.logs)||candidate.version!==1)throw Error('Nieobsługiwany plik kopii.');if(!confirm('Przywrócenie kopii ZASTĄPI wszystkie obecne plany i kartoteki. Czy kontynuować?'))return;data={version:1,plans:candidate.plans,clients:candidate.clients,logs:candidate.logs,events:Array.isArray(candidate.events)?candidate.events:[],settings:normalizeSoundSettings(candidate.settings)};stopVolumePreview();applyCueVolume();await save();page='home';draft=null;newDraftKey=null;modal=null;replaceRoute();render();notify('Kopia przywrócona.');}catch(err){alert('Nie udało się odczytać kopii: '+err.message);}finally{t.value='';}}
+ if(t.id==='import-file'&&t.files[0]){try{let contents=await t.files[0].text(),candidate=JSON.parse(contents);if(!candidate||!Array.isArray(candidate.plans)||!Array.isArray(candidate.clients)||!Array.isArray(candidate.logs)||candidate.version!==1)throw Error('Nieobsługiwany plik kopii.');if(!confirm('Przywrócenie kopii ZASTĄPI wszystkie obecne plany i kartoteki. Czy kontynuować?'))return;data={version:1,plans:candidate.plans,clients:candidate.clients,logs:candidate.logs,events:Array.isArray(candidate.events)?candidate.events:[],settings:normalizeSoundSettings(candidate.settings)};progressDrafts.clear();stopVolumePreview();applyCueVolume();await save();page='home';draft=null;newDraftKey=null;modal=null;replaceRoute();render();notify('Kopia przywrócona.');}catch(err){alert('Nie udało się odczytać kopii: '+err.message);}finally{t.value='';}}
 });
 document.addEventListener('click',async e=>{let button=e.target.closest('[data-action]');if(!button)return;let a=button.dataset.action,id=button.dataset.id;if(savingPlan)return;try{
  switch(a){
@@ -1084,10 +1090,20 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
   case 'edit-client':rememberRoute();modal={kind:'client',clientId:id};pushRoute();render();break;
   case 'close-modal':backTo(modal?.kind==='event'?'calendar':modal?.kind==='pass'?'client':'clients');break;
   case 'save-client':{let name=$('#client-name')?.value.trim(),notes=$('#client-notes')?.value.trim()||'';if(!name){alert('Wpisz imię lub nazwę podopiecznego.');break;}let c=modal?.clientId?findClient(modal.clientId):null,editing=!!c;if(c){c.name=name;c.notes=notes;}else{c={id:uid(),name,notes,progress:[]};data.clients.push(c);}modal=null;clientId=c.id;await save();if(editing&&navigationDepth>0){notify('Kartoteka zapisana.');backTo('client');}else{page='client';replaceRoute();render();notify('Kartoteka zapisana.');}break;}
-  case 'add-progress':rememberRoute();modal={kind:'progress',clientId:id};pushRoute();render();break;
+  case 'add-progress':{
+   const form=$('#inline-progress'),note=$('#inline-progress-note');if(form){form.scrollIntoView({behavior:'smooth',block:'center'});note?.focus({preventScroll:true});}break;
+  }
+  case 'save-inline-progress':{
+   const c=findClient(id);if(!c||progressWriteBusy)break;
+   const exercise=$('#inline-progress-exercise')?.value.trim()||'',result=$('#inline-progress-result')?.value.trim()||'',note=$('#inline-progress-note')?.value.trim()||'';
+   if(!exercise&&!result&&!note){notify('Wpisz notatkę, ćwiczenie lub wynik.');$('#inline-progress-note')?.focus();break;}
+   const old=c.progress,entry={id:uid(),exercise,result,note,timestamp:Date.now()};
+   progressWriteBusy=true;button.disabled=true;c.progress=[...(c.progress||[]),entry];
+   try{if(!await save()){c.progress=old;break;}progressDrafts.delete(c.id);if(page==='client'&&clientId===c.id){render();}notify('Wpis zapisany.');}finally{progressWriteBusy=false;button.disabled=false;}break;
+  }
   case 'save-progress':{let c=findClient(modal?.clientId);if(!c)break;let exercise=$('#progress-exercise')?.value.trim()||'',result=$('#progress-result')?.value.trim()||'',note=$('#progress-note')?.value.trim()||'';if(!exercise&&!result&&!note){alert('Wpisz wynik albo notatkę.');break;}c.progress||=[];c.progress.push({id:uid(),exercise,result,note,timestamp:Date.now()});await save();notify('Postęp zapisany.');backTo('client');break;}
   case 'delete-progress':{let c=findClient(id);if(c&&confirm('Usunąć ten wpis postępu?')){c.progress=(c.progress||[]).filter(x=>x.id!==button.dataset.progress);await save();render();}break;}
-  case 'delete-client':{let c=findClient(id);if(c&&((c.passes||[]).length||data.events.some(e=>(e.attendance||[]).some(a=>a.clientId===id)))){notify('Nie można usunąć osoby z historią wpłat lub obecności.');break;}if(c&&confirm(`Usunąć kartotekę „${c.name}” i wszystkie notatki o postępach? Plany treningowe zostaną zachowane bez przypisanej osoby.`)){data.clients=data.clients.filter(x=>x.id!==id);data.plans.filter(x=>x.clientId===id).forEach(x=>x.clientId='');await save();page='clients';replaceRoute();render();}break;}
+  case 'delete-client':{let c=findClient(id);if(c&&((c.passes||[]).length||data.events.some(e=>(e.attendance||[]).some(a=>a.clientId===id)))){notify('Nie można usunąć osoby z historią wpłat lub obecności.');break;}if(c&&confirm(`Usunąć kartotekę „${c.name}” i wszystkie notatki o postępach? Plany treningowe zostaną zachowane bez przypisanej osoby.`)){data.clients=data.clients.filter(x=>x.id!==id);progressDrafts.delete(id);data.plans.filter(x=>x.clientId===id).forEach(x=>x.clientId='');await save();page='clients';replaceRoute();render();}break;}
   case 'delete-log':if(confirm('Usunąć ten wpis z historii?')){data.logs=data.logs.filter(x=>x.id!==id);await save();render();}break;
   case 'start-timer':startTimer(findPlan(id));break;
   case 'timer-toggle':timerToggle();break;
