@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline v1.1.3. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline v1.1.4. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -246,16 +246,16 @@ function assignTypedClientFromForm(){
  input.value='';delete draft.inlineClientName;
  return {client:c,created};
 }
-function editorView(){let p=draft;if(!p)return '';let isPersonal=p.type==='personal';return `${backButton(p.type==='group'?'group':'personal')}<div class="eyebrow">EDYTOR PLANU</div><h1>${findPlan(p.id)?'Edytuj trening':'Nowy trening'}</h1><p class="sub">${newDraftKey?'Szkic zapisuje się na tym telefonie. Wybierz „Zapisz trening”, żeby dodać go do planów.':'Zapisz plan — będzie dostępny bez internetu.'}</p><div class="card">
+function editorView(){let p=draft;if(!p)return '';let isPersonal=p.type==='personal',fromCalendar=!!p.calendarEventDraft;return `${fromCalendar?btn('cancel-calendar-plan',`${ico('back')} Wróć do kalendarza`,'secondary'):backButton(p.type==='group'?'group':'personal')}<div class="eyebrow">${fromCalendar?'PLAN Z KALENDARZA':'EDYTOR PLANU'}</div><h1>${findPlan(p.id)?'Edytuj trening':'Nowy trening'}</h1><p class="sub">${fromCalendar?'Rozpisz ćwiczenia na '+fmtDate(p.date)+'. Zapis doda plan i trening do kalendarza. Uczestników nie musisz teraz przypisywać.':newDraftKey?'Szkic zapisuje się na tym telefonie. Wybierz „Zapisz trening”, żeby dodać go do planów.':'Zapisz plan — będzie dostępny bez internetu.'}</p><div class="card">
 ${input('Nazwa treningu','p-name',p.name,'text','data-draft="name" placeholder="np. Środa — kalistenika" maxlength="100"')}
-<div class="two-fields"><div class="field"><label for="p-type">Rodzaj treningu</label><select id="p-type" data-draft="type"><option value="group" ${!isPersonal?'selected':''}>Grupowy</option><option value="personal" ${isPersonal?'selected':''}>Indywidualny</option></select></div>${input('Data','p-date',p.date,'date','data-draft="date"')}</div>
+<div class="two-fields"><div class="field"><label for="p-type">Rodzaj treningu</label><select id="p-type" data-draft="type" ${fromCalendar?'disabled':''}><option value="group" ${!isPersonal?'selected':''}>Grupowy</option><option value="personal" ${isPersonal?'selected':''}>Indywidualny</option></select></div>${input('Data','p-date',p.date,'date','data-draft="date"'+(fromCalendar?' readonly':''))}</div>
 ${isPersonal?`<div class="field"><label for="p-client">Podopieczny (opcjonalnie)</label><select id="p-client" data-draft="clientId"><option value="" ${!addingClientInline&&!p.clientId?'selected':''}>Bez przypisanej osoby</option>${data.clients.map(c=>`<option value="${esc(c.id)}" ${!addingClientInline&&p.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="__new__" ${addingClientInline?'selected':''}>＋ Dodaj nową osobę…</option></select></div>${addingClientInline?`<div class="field"><label for="p-client-new">Imię i nazwisko nowej osoby</label><input id="p-client-new" type="text" value="${esc(p.inlineClientName||'')}" maxlength="100" autocomplete="name" placeholder="np. Jan Kowalski"><div style="margin-top:9px">${btn('add-client-inline',`${ico('plus')} Dodaj i przypisz do treningu`,'secondary')}</div><p class="footnote" style="margin:8px 0 0">Możesz też po prostu wpisać nazwisko i zapisać trening.</p></div>`:''} `:''}
 </div>
 <details class="details-box"><summary>${ico('check')} Rozgrzewka <span class="tag">opcjonalnie ${ico('down')}</span></summary><div class="details-inner"><div class="switch-row"><span>Uwzględnij rozgrzewkę w planie</span><input class="switch" aria-label="Rozgrzewka włączona" type="checkbox" data-draft="warmup.enabled" ${p.warmup.enabled?'checked':''}></div><div class="field" style="margin-bottom:0"><label>Notatka (nieobowiązkowa)</label><textarea rows="2" data-draft="warmup.notes" placeholder="Wpisz uwagi do rozgrzewki (opcjonalnie)">${esc(p.warmup.notes)}</textarea></div></div></details>
 <div class="section-title">GŁÓWNY PLAN ĆWICZEŃ</div>${p.exercises.map(exerciseEdit).join('')}${btn('add-ex',`${ico('plus')} Dodaj ćwiczenie`,'secondary full')}
 <div class="section-title">TIMER / TABATA</div><div class="card"><div class="switch-row"><div><strong>Użyj Tabaty</strong><div class="sub">Można wyłączyć i korzystać z samej listy</div></div><input class="switch" aria-label="Tabata włączona" type="checkbox" data-draft="tabata.enabled" ${p.tabata.enabled?'checked':''}></div><div class="two-fields">${numberField('Praca (sek.)','tabata.work',p.tabata.work,5,600)}${numberField('Przerwa (sek.)','tabata.rest',p.tabata.rest,0,600)}${numberField('Liczba obwodów','tabata.rounds',p.tabata.rounds,1,20)}${numberField('Przerwa między obwodami (sek.)','tabata.between',p.tabata.between,0,1800)}${numberField('Przygotowanie (sek.)','tabata.prep',p.tabata.prep,0,120)}</div><p class="footnote" style="margin-bottom:0">Obwód: każdy uczestnik wykonuje wszystkie stanowiska. Po ostatnim ćwiczeniu zamiast zwykłej przerwy jest przerwa między obwodami. Po ostatnim obwodzie timer kończy pracę.</p></div>
 <details class="details-box"><summary>${ico('check')} Rozciąganie <span class="tag">opcjonalnie ${ico('down')}</span></summary><div class="details-inner"><div class="switch-row"><span>Uwzględnij rozciąganie</span><input class="switch" type="checkbox" aria-label="Rozciąganie włączone" data-draft="cooldown.enabled" ${p.cooldown.enabled?'checked':''}></div><div class="field" style="margin-bottom:0"><label>Notatka (nieobowiązkowa)</label><textarea rows="2" data-draft="cooldown.notes">${esc(p.cooldown.notes)}</textarea></div></div></details>
-${btn('save-plan',`${ico('check')} Zapisz trening`,'full big')}
+${btn('save-plan',`${ico('check')} ${fromCalendar?'Zapisz plan i trening w kalendarzu':'Zapisz trening'}`,'full big')}
 ${newDraftKey?`<div style="margin-top:10px">${btn('discard-draft',`${ico('trash')} Usuń szkic`,'minor full')}</div>`:''}`; }
 function numberField(label,path,value,min,max){return `<div class="field"><label>${label}</label><input type="number" inputmode="numeric" data-draft="${path}" min="${min}" max="${max}" value="${esc(value)}"></div>`;}
 function clientsView(){let arr=[...data.clients].sort((a,b)=>a.name.localeCompare(b.name,'pl'));return `<div class="title-row"><div><div class="eyebrow">TRENINGI INDYWIDUALNE</div><h1>Podopieczni</h1><div class="sub">Wyniki, notatki i historia każdej osoby</div></div></div>${btn('new-client',`${ico('plus')} Dodaj podopiecznego`,'full')}
@@ -376,9 +376,46 @@ function attendanceView(e){
 }
 function openLocalModal(m){rememberRoute();modal=m;pushRoute();render();}
 function localModal(title,body){return '<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true"><div class="row between"><h2>'+esc(title)+'</h2><button class="mini-ico" data-action="close-modal" aria-label="Zamknij">'+ico('close')+'</button></div>'+body+'</div></div>';}
+function calendarEventForm(){
+ return {eventId:modal?.eventId||null,title:$('#event-title').value.trim(),date:$('#event-date').value,time:$('#event-time').value,type:$('#event-type').value,planId:$('#event-plan').value,weeks:asNum($('#event-weeks')?.value||1,1,1,12)};
+}
+function validEventForm(f){
+ const e=findEvent(f.eventId);
+ if(!f.title||!f.date||!f.time){notify('Uzupełnij nazwę, datę i godzinę.');return false;}
+ if(f.eventId&&!e){notify('Nie znaleziono treningu.');return false;}
+ if(e?.attendance?.length&&f.date!==e.date){notify('Nie zmieniaj daty po zapisaniu obecności. Najpierw cofnij obecności.');return false;}
+ return true;
+}
+function startCalendarPlan(){
+ const f=calendarEventForm();
+ const previous=modal?.form?.planId||findEvent(f.eventId)?.planId||'';
+ f.planId=previous;
+ if(!validEventForm(f)){$('#event-plan').value=previous;return;}
+ const p=newPlan(f.type);p.name=f.title;p.date=f.date;p.calendarEventDraft=f;
+ draft=p;planId=p.id;page='edit';modal=null;newDraftKey=null;addingClientInline=false;
+ replaceRoute();render();window.scrollTo(0,0);
+}
+function cancelCalendarPlan(){
+ if(!draft?.calendarEventDraft)return;
+ if(!confirm('Porzucić niezapisany nowy plan i wrócić do planowania treningu?'))return;
+ const f=draft.calendarEventDraft;
+ draft=null;newDraftKey=null;addingClientInline=false;page='calendar';modal={kind:'event',eventId:f.eventId,form:f};
+ replaceRoute();render();
+}
+function assignCalendarPlan(f,plan){
+ const e=findEvent(f.eventId),oldEvents=structuredClone(data.events),created=[];
+ if(e){Object.assign(e,{title:f.title,date:f.date,time:f.time,type:f.type,planId:plan.id});}
+ else for(let i=0;i<f.weeks;i++){
+  const d=dateFromISO(f.date);d.setDate(d.getDate()+i*7);const date=isoDate(d);
+  let id=plan.id;
+  if(i>0){const copy=structuredClone(plan);copy.id=uid();copy.date=date;copy.exercises=copy.exercises.map(x=>({...x,id:uid()}));data.plans.push(copy);created.push(copy.id);id=copy.id;}
+  data.events.push({id:uid(),title:f.title,date,time:f.time,type:f.type,planId:id,attendance:[]});
+ }
+ return {oldEvents,created};
+}
 function calendarModal(){
- const e=findEvent(modal.eventId),day=e?.date||calendarDay,planOptions='<option value="">Bez planu</option>'+data.plans.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===e?.planId?'selected':'')+'>'+esc(p.name||'Plan bez nazwy')+'</option>').join('');
- return localModal(e?'Edytuj trening':'Zaplanuj trening',input('Nazwa zajęć','event-title',e?.title||'Trening grupowy')+input('Data','event-date',day,'date')+input('Godzina','event-time',e?.time||'17:30','time')+'<div class="field"><label>Rodzaj treningu</label><select id="event-type"><option value="group">Grupowy</option><option value="personal" '+(e?.type==='personal'?'selected':'')+'>Indywidualny</option></select></div><div class="field"><label>Przypisany plan</label><select id="event-plan">'+planOptions+'</select></div>'+(!e?input('Powtarzaj co tydzień (liczba tygodni)','event-weeks',1,'number','min="1" max="12"'):'')+btn('event-save','Zapisz trening','full')+(e?btn('event-delete','Usuń trening','secondary full','data-id="'+esc(e.id)+'"'):''));
+ const e=findEvent(modal.eventId),f=modal.form||e||{},day=f.date||calendarDay,planOptions='<option value="">Bez planu</option><option value="__new__">＋ Nowy plan – rozpisz ćwiczenia</option>'+data.plans.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===f.planId?'selected':'')+'>'+esc(p.name||'Plan bez nazwy')+'</option>').join('');
+ return localModal(e?'Edytuj trening':'Zaplanuj trening',input('Nazwa zajęć','event-title',f.title||'Trening grupowy')+input('Data','event-date',day,'date')+input('Godzina','event-time',f.time||'17:30','time')+'<div class="field"><label>Rodzaj treningu</label><select id="event-type"><option value="group">Grupowy</option><option value="personal" '+(f.type==='personal'?'selected':'')+'>Indywidualny</option></select></div><div class="field"><label for="event-plan">Przypisany plan</label><select id="event-plan">'+planOptions+'</select><p class="sub">Wybierz gotowy plan lub rozpisz nowy na ten dzień. Obecności uzupełnisz na zajęciach.</p></div>'+(!e?input('Powtarzaj co tydzień (liczba tygodni)','event-weeks',f.weeks||1,'number','min="1" max="12"'):'')+btn('event-save','Zapisz trening','full')+(e?btn('event-delete','Usuń trening','secondary full','data-id="'+esc(e.id)+'"'):''));
 }
 function passModal(c){return localModal('Nowy opłacony karnet',input('Kwota (zł)','pass-amount',100,'number','min="0" step="0.01"')+input('Liczba wejść','pass-limit',4,'number','min="1" max="30"')+input('Data wpłaty','pass-paid',today(),'date')+input('Ważny od','pass-start',today(),'date')+input('Ważny do (włącznie)','pass-end',passMonthEnd(today()),'date')+'<p class="sub">Domyślnie miesiąc od daty wpłaty. Możesz zmienić daty.</p>'+btn('pass-save','Zapisz wpłatę i karnet','full','data-id="'+esc(c.id)+'"'));}
 function renderModal(){if(!modal)return '';let c=modal.clientId?findClient(modal.clientId):null;
@@ -918,6 +955,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
  let t=e.target;
+ if(t.id==='event-plan'&&t.value==='__new__'){startCalendarPlan();return;}
  if(['pass-paid','pass-start','pass-end'].includes(t.id)){updatePassDates(t);return;}
  if(t.id==='cue-volume'){setCueVolume(t);await save();return;}
  if(draft&&!savingPlan&&t.matches('[data-draft]')){
@@ -959,6 +997,7 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
    case 'event-new':openLocalModal({kind:'event'});break;
    case 'event-edit':openLocalModal({kind:'event',eventId:id});break;
    case 'event-save':{
+    if($('#event-plan')?.value==='__new__'){startCalendarPlan();break;}
     const title=$('#event-title').value.trim(),date=$('#event-date').value,time=$('#event-time').value,type=$('#event-type').value,planId=$('#event-plan').value,e=findEvent(modal?.eventId),weeks=asNum($('#event-weeks')?.value||1,1,1,12);
     if(!title||!date||!time){notify('Uzupełnij nazwę, datę i godzinę.');break;}
     if(e?.attendance?.length&&date!==e.date){notify('Nie zmieniaj daty po zapisaniu obecności. Najpierw cofnij obecności.');break;}
@@ -1011,6 +1050,7 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
    case 'preview-transition':await previewTransition();break;
   case 'back':backTo(button.dataset.fallback||'home');break;
   case 'open-plan':goto('plan',id);break;
+  case 'cancel-calendar-plan':cancelCalendarPlan();break;
   case 'new-plan':{
    const type=button.dataset.type||'group',client=button.dataset.client||'',key=draftKeyFor(type,client);
    if(page==='edit'&&newDraftKey===key)break;
@@ -1036,6 +1076,8 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
   }
   case 'save-plan':{
    if(!draft||savingPlan)return;
+   const calendarForm=draft.calendarEventDraft||null;
+   if(calendarForm&&!validEventForm(calendarForm))break;
    const name=draft.name.trim(),exercises=draft.exercises.filter(x=>x.name.trim());
    if(!name){alert('Wpisz nazwę treningu.');$('#p-name')?.focus();break;}
    if(!exercises.length){alert('Dodaj przynajmniej jedno ćwiczenie.');break;}
@@ -1048,13 +1090,16 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
     const previousClientId=draft.clientId,inlineClientName=draft.inlineClientName;
     const assigned=typedClient?assignTypedClientFromForm():null;
     const plan={...structuredClone(draft),name,exercises:structuredClone(exercises),updatedAt:Date.now(),demo:false};
-    delete plan.inlineClientName;
+    delete plan.inlineClientName;delete plan.calendarEventDraft;
+    if(calendarForm){plan.date=calendarForm.date;plan.type=calendarForm.type;}
     const tab=plan.tabata;
     tab.work=asNum(tab.work,60,5,600);tab.rest=asNum(tab.rest,40,0,600);tab.rounds=asNum(tab.rounds,2,1,20);
     tab.between=asNum(tab.between,120,0,1800);tab.prep=asNum(tab.prep,10,0,120);
     const i=data.plans.findIndex(x=>x.id===plan.id),editing=i>=0,previous=editing?data.plans[i]:null;
     if(editing)data.plans[i]=plan;else data.plans.push(plan);
+    const calendarChange=calendarForm?assignCalendarPlan(calendarForm,plan):null;
     if(!await save()){
+     if(calendarChange){data.events=calendarChange.oldEvents;data.plans=data.plans.filter(x=>!calendarChange.created.includes(x.id));}
      if(editing)data.plans[i]=previous;else data.plans=data.plans.filter(x=>x.id!==plan.id);
      if(assigned?.created)data.clients=data.clients.filter(x=>x.id!==assigned.client.id);
      if(page==='edit'&&draft?.id===plan.id){draft.clientId=previousClientId;draft.inlineClientName=inlineClientName;render();}
@@ -1065,6 +1110,7 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
      break;
     }
     clearNewDraft();planId=plan.id;draft=null;addingClientInline=false;
+    if(calendarForm){calendarDay=calendarForm.date;calendarMonth=calendarDay.slice(0,7);calendarEventId=null;page='calendar';modal=null;replaceRoute();render();notify('Plan i trening zapisane w kalendarzu.');window.scrollTo(0,0);break;}
     if(editing&&navigationDepth>0){notify('Plan zapisany w telefonie.');backTo('plan');}
     else{page='plan';replaceRoute();render();notify('Plan zapisany w telefonie.');window.scrollTo(0,0);}
    }finally{savingPlan=false;}
