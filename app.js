@@ -1,4 +1,4 @@
-/* SPARROW Sport Club — offline v1.1.1. No external libraries, no network calls for user data. */
+/* SPARROW Sport Club — offline v1.1.2. No external libraries, no network calls for user data. */
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -342,11 +342,22 @@ const passMonthEnd=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return '';const [y,m,d]
 function updatePassDates(t){const paid=$('#pass-paid'),start=$('#pass-start'),end=$('#pass-end');if(!paid||!start||!end)return;if(t.id==='pass-start'){start.dataset.manual='1';return;}if(t.id==='pass-end'){end.dataset.manual='1';return;}if(t.id==='pass-paid'&&paid.value){if(!start.dataset.manual)start.value=paid.value;if(!end.dataset.manual)end.value=passMonthEnd(paid.value);}}
 const findEvent=id=>data.events.find(e=>e.id===id);
 const paymentLabel=m=>({multisport:'MultiSport',pass:'Karnet',single:'Jednorazowe',unset:'Nie ustawiono'}[m]||'Nie ustawiono');
-function usedPass(id){return data.events.reduce((sum,e)=>sum+(e.attendance||[]).filter(a=>a.passId===id).length,0);}
+function calendarPassUses(id){return data.events.reduce((sum,e)=>sum+(e.attendance||[]).filter(a=>a.passId===id).length,0);}
+function passById(id){for(const c of data.clients){const p=(c.passes||[]).find(x=>x.id===id);if(p)return p;}return null;}
+function manualPassUses(p){return p?asNum(p.manualUsed,0,0,p.limit):0;}
+function usedPass(id){return calendarPassUses(id)+manualPassUses(passById(id));}
+function manualPassTarget(p,n){
+ const linked=calendarPassUses(p.id),used=linked+manualPassUses(p);
+ if(!Number.isInteger(n)||n<1||n>p.limit)return null;
+ const target=n===used&&n>linked?n-1:n;
+ return target<linked?null:target-linked;
+}
+function manualPassForDate(c,day){return (c.passes||[]).filter(p=>p.start<=day&&p.end>=day&&manualPassUses(p)>0).sort((a,b)=>a.end.localeCompare(b.end))[0];}
+let passWriteBusy=false;
 function availablePass(c,day){return (c.passes||[]).filter(p=>p.start<=day&&p.end>=day&&usedPass(p.id)<p.limit).sort((a,b)=>a.end.localeCompare(b.end))[0];}
 function billingView(c){
  const method=c.billing||'unset',passes=[...(c.passes||[])].sort((a,b)=>b.start.localeCompare(a.start)),visits=data.events.flatMap(e=>(e.attendance||[]).filter(a=>a.clientId===c.id).map(a=>({event:e,record:a}))).sort((a,b)=>b.event.date.localeCompare(a.event.date));
- return '<div class="section-title">ROZLICZENIA I OBECNOŚCI</div><div class="card"><div class="field"><label for="billing-method">Sposób rozliczenia</label><select id="billing-method">'+['unset','multisport','pass','single'].map(m=>'<option value="'+m+'" '+(m===method?'selected':'')+'>'+paymentLabel(m)+'</option>').join('')+'</select></div>'+btn('billing-save','Zapisz sposób rozliczenia','secondary full','data-id="'+esc(c.id)+'"')+'<div class="section-title">KARNETY / WPŁATY</div>'+btn('pass-new',ico('plus')+' Dodaj opłacony karnet','full','data-id="'+esc(c.id)+'"')+(passes.length?passes.map(p=>{const used=usedPass(p.id),remaining=Math.max(0,p.limit-used),status=today()>p.end?'Wygasł':today()<p.start?'Przyszły':remaining?'Aktywny':'Wykorzystany';return '<div class="pass-record"><div class="row between"><strong>'+esc(p.amount)+' zł · '+status+'</strong><span class="chip">'+remaining+'/'+p.limit+' pozostało</span></div><div class="sub">'+fmtDate(p.start)+' – '+fmtDate(p.end)+' · wpłata '+fmtDate(p.paidDate)+'</div><div class="pass-dots">'+Array.from({length:p.limit},(_,i)=>'<span class="'+(i<used?'used':'')+'">'+(i<used?'✓':i+1)+'</span>').join('')+'</div>'+(!used?btn('pass-remove','Usuń błędny wpis','secondary','data-id="'+esc(c.id)+'" data-pass="'+esc(p.id)+'"'):'')+'</div>';}).join(''):'<p class="sub">Brak zapisanych wpłat.</p>')+'<div class="section-title">HISTORIA OBECNOŚCI · '+visits.length+'</div>'+visits.map(v=>'<div class="row between pass-visit"><span>'+fmtDate(v.event.date)+' · '+esc(v.event.title)+'</span><span class="chip">'+paymentLabel(v.record.method)+'</span></div>').join('')+'</div>';
+ return '<div class="section-title">ROZLICZENIA I OBECNOŚCI</div><div class="card"><div class="field"><label for="billing-method">Sposób rozliczenia</label><select id="billing-method">'+['unset','multisport','pass','single'].map(m=>'<option value="'+m+'" '+(m===method?'selected':'')+'>'+paymentLabel(m)+'</option>').join('')+'</select></div>'+btn('billing-save','Zapisz sposób rozliczenia','secondary full','data-id="'+esc(c.id)+'"')+'<div class="section-title">KARNETY / WPŁATY</div>'+btn('pass-new',ico('plus')+' Dodaj opłacony karnet','full','data-id="'+esc(c.id)+'"')+(passes.length?passes.map(p=>{const used=usedPass(p.id),remaining=Math.max(0,p.limit-used),status=today()>p.end?'Wygasł':today()<p.start?'Przyszły':remaining?'Aktywny':'Wykorzystany';return '<div class="pass-record"><div class="row between"><strong>'+esc(p.amount)+' zł · '+status+'</strong><span class="chip">'+remaining+'/'+p.limit+' pozostało</span></div><div class="sub">'+fmtDate(p.start)+' – '+fmtDate(p.end)+' · wpłata '+fmtDate(p.paidDate)+'</div><div class="pass-dots">'+Array.from({length:p.limit},(_,i)=>'<button type="button" class="'+(i<used?'used':'')+'" data-action="pass-mark" data-id="'+esc(c.id)+'" data-pass="'+esc(p.id)+'" data-entry="'+(i+1)+'" aria-label="Wejście '+(i+1)+(i<used?', wykorzystane':', dostępne')+'" aria-pressed="'+(i<used)+'">'+(i+1)+'</button>').join('')+'</div><p class="sub pass-hint">Dotknij numeru, aby ustawić wykorzystane wejścia. Dotknij ostatniego zielonego, aby je cofnąć.</p>'+((calendarPassUses(p.id)||manualPassUses(p))?'<p class="sub pass-hint">Z kalendarza: '+calendarPassUses(p.id)+' · ręcznie: '+manualPassUses(p)+'</p>':'')+(!used?btn('pass-remove','Usuń błędny wpis','secondary','data-id="'+esc(c.id)+'" data-pass="'+esc(p.id)+'"'):'')+'</div>';}).join(''):'<p class="sub">Brak zapisanych wpłat.</p>')+'<div class="section-title">HISTORIA OBECNOŚCI · '+visits.length+'</div>'+visits.map(v=>'<div class="row between pass-visit"><span>'+fmtDate(v.event.date)+' · '+esc(v.event.title)+'</span><span class="chip">'+paymentLabel(v.record.method)+'</span></div>').join('')+'</div>';
 }
 function calendarView(){
  const [y,m]=calendarMonth.split('-').map(Number),first=new Date(y,m-1,1,12),offset=(first.getDay()+6)%7,days=new Date(y,m,0).getDate(),events=data.events.filter(e=>e.date===calendarDay).sort((a,b)=>a.time.localeCompare(b.time)),label=first.toLocaleDateString('pl-PL',{month:'long',year:'numeric'});
@@ -356,7 +367,7 @@ function calendarView(){
 }
 function attendanceView(e){
  const records=e.attendance||[],clients=[...data.clients].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
- return '<div class="card"><div class="row between"><h3>Obecności · '+esc(e.title)+'</h3><button class="mini-ico" data-action="event-attendance-close" aria-label="Zamknij">'+ico('close')+'</button></div><p class="sub">Zaznaczenie obecności wykorzystuje jedno wejście z ważnego karnetu. Ponowne naciśnięcie cofa wpis.</p>'+(clients.length?clients.map(c=>{const a=records.find(x=>x.clientId===c.id),pass=availablePass(c,e.date),method=c.billing||'unset',status=a?paymentLabel(a.method):method==='pass'?(pass?'Pozostało '+(pass.limit-usedPass(pass.id))+'/'+pass.limit:'Brak ważnego karnetu'):paymentLabel(method);return '<button class="attendance-row '+(a?'checked':'')+'" data-action="attendance-toggle" data-id="'+esc(e.id)+'" data-client="'+esc(c.id)+'"><span class="attendance-check">'+(a?'✓':'＋')+'</span><span><strong>'+esc(c.name)+'</strong><small>'+esc(status)+'</small></span></button>';}).join(''):'<p class="sub">Dodaj uczestników w zakładce Osoby.</p>')+'</div>';
+ return '<div class="card"><div class="row between"><h3>Obecności · '+esc(e.title)+'</h3><button class="mini-ico" data-action="event-attendance-close" aria-label="Zamknij">'+ico('close')+'</button></div><p class="sub">Zaznaczenie obecności wykorzystuje jedno wejście z ważnego karnetu. Ponowne naciśnięcie cofa wpis.</p>'+(clients.length?clients.map(c=>{const a=records.find(x=>x.clientId===c.id),pass=availablePass(c,e.date),manual=manualPassForDate(c,e.date),method=c.billing||'unset',status=a?paymentLabel(a.method):method==='pass'?(manual?'Ręczne wejście do powiązania':pass?'Pozostało '+(pass.limit-usedPass(pass.id))+'/'+pass.limit:'Brak ważnego karnetu'):paymentLabel(method);return '<button class="attendance-row '+(a?'checked':'')+'" data-action="attendance-toggle" data-id="'+esc(e.id)+'" data-client="'+esc(c.id)+'"><span class="attendance-check">'+(a?'✓':'＋')+'</span><span><strong>'+esc(c.name)+'</strong><small>'+esc(status)+'</small></span></button>';}).join(''):'<p class="sub">Dodaj uczestników w zakładce Osoby.</p>')+'</div>';
 }
 function openLocalModal(m){rememberRoute();modal=m;pushRoute();render();}
 function localModal(title,body){return '<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true"><div class="row between"><h2>'+esc(title)+'</h2><button class="mini-ico" data-action="close-modal" aria-label="Zamknij">'+ico('close')+'</button></div>'+body+'</div></div>';}
@@ -957,7 +968,19 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
     if(e.date>today()){notify('Obecność można zarejestrować w dniu treningu lub później.');break;}
     const old=[...(e.attendance||[])];e.attendance||=[];const previous=e.attendance.find(x=>x.clientId===c.id);
     if(previous){if(!confirm('Cofnąć obecność i ewentualne wejście z karnetu?'))break;e.attendance=e.attendance.filter(x=>x.clientId!==c.id);}
-    else{const method=c.billing||'unset',pass=method==='pass'?availablePass(c,e.date):null;if(method==='unset'){notify('Ustaw sposób rozliczenia w kartotece uczestnika.');break;}if(method==='pass'&&!pass){notify('Brak ważnego karnetu z wolnym wejściem.');break;}e.attendance.push({clientId:c.id,method,passId:pass?.id||null,timestamp:Date.now()});}
+    else{
+     const method=c.billing||'unset';let pass=method==='pass'?availablePass(c,e.date):null,manual=method==='pass'?manualPassForDate(c,e.date):null;
+     if(method==='unset'){notify('Ustaw sposób rozliczenia w kartotece uczestnika.');break;}
+     let converted=false,oldManual;
+     if(manual){
+      if(confirm('Czy to wejście zostało już zaznaczone ręcznie? OK: powiąż z obecnością bez naliczania kolejnego wejścia. Anuluj: inne wejście lub rezygnacja.')){
+       pass=manual;oldManual=pass.manualUsed;pass.manualUsed=manualPassUses(pass)-1;converted=true;
+      }else if(!pass||!confirm('Zarejestrować nowe, dodatkowe wejście?'))break;
+     }
+     if(method==='pass'&&!pass){notify('Brak ważnego karnetu z wolnym wejściem.');break;}
+     e.attendance.push({clientId:c.id,method,passId:pass?.id||null,timestamp:Date.now()});
+     if(!await save()){e.attendance=old;if(converted)pass.manualUsed=oldManual;}render();break;
+    }
     if(!await save())e.attendance=old;render();break;
    }
    case 'billing-save':{const c=findClient(id);if(!c)break;const old=c.billing;c.billing=$('#billing-method').value;if(!await save()){c.billing=old;render();break;}render();notify('Sposób rozliczenia zapisany.');break;}
@@ -967,6 +990,14 @@ document.addEventListener('click',async e=>{let button=e.target.closest('[data-a
     if(!raw||!Number.isFinite(amount)||amount<0||!Number.isInteger(limit)||limit<1||limit>30||!start||!end||!paidDate||end<start||paidDate>today()){notify('Sprawdź kwotę, liczbę wejść i daty.');break;}
     const old=structuredClone(c);c.passes||=[];c.passes.push({id:uid(),amount:Math.round(amount*100)/100,limit,start,end,paidDate});c.billing='pass';
     if(!await save()){Object.assign(c,old);c.passes=old.passes||[];c.billing=old.billing;break;}backTo('client');notify('Wpłata i karnet zapisane.');break;
+   }
+   case 'pass-mark':{
+    if(passWriteBusy)break;
+    const c=findClient(id),p=(c?.passes||[]).find(x=>x.id===button.dataset.pass);if(!p)break;
+    const target=manualPassTarget(p,Number(button.dataset.entry));
+    if(target===null){notify('Wejścia zapisane w kalendarzu cofniesz w obecnościach danego treningu.');break;}
+    const old=p.manualUsed;passWriteBusy=true;
+    try{p.manualUsed=target;if(!await save())p.manualUsed=old;render();}finally{passWriteBusy=false;}break;
    }
    case 'pass-remove':{const c=findClient(id),passId=button.dataset.pass;if(!c||usedPass(passId)||!confirm('Usunąć błędnie wpisaną wpłatę?'))break;const old=c.passes;c.passes=c.passes.filter(p=>p.id!==passId);if(!await save())c.passes=old;render();break;}
 
