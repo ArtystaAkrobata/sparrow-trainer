@@ -105,8 +105,8 @@
 .cal-day i{position:absolute;width:5px;height:5px;bottom:4px;left:calc(50% - 2.5px);border-radius:50%;background:#79d3ff}
 .pass-record{border:1px solid var(--border);border-radius:13px;padding:12px;margin-top:10px;background:#0d223a}
 .pass-dots{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
-.pass-dots span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:8px;border:1px solid #416488;background:#183754;font-size:12px;font-weight:800}
-.pass-dots span.used{background:#214b3f;color:#96ebba;border-color:#4b9b76}
+.pass-dots button{display:grid;place-items:center;min-width:42px;height:42px;border-radius:10px;border:1px solid #416488;background:#183754;color:var(--text);font-size:15px;font-weight:800;touch-action:manipulation}
+.pass-dots button.used{background:#28734e;color:#effff5;border-color:#72d69a;box-shadow:inset 0 1px 0 #ffffff22}.pass-hint{margin:5px 0 10px;font-size:12px}
 .pass-visit{padding:9px 0;border-bottom:1px solid var(--border)}
 .attendance-row{display:flex;text-align:left;align-items:center;gap:12px;width:100%;margin:6px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:#0d223a;color:var(--text)}
 .attendance-row.checked{background:#163b35;border-color:#509e7c}
